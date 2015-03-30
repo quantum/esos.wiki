@@ -1,3 +1,5 @@
+[[01_About_ESOS]]
+
 ### What is this? ###
 This is the project home for Enterprise Storage OS™ (ESOS®). Enterprise Storage OS™ is a quasi Linux distribution based on the excellent [SCST](http://scst.sourceforge.net) project; its purpose is to provide SCSI targets via a compatible SAN (Fibre Channel, InfiniBand, iSCSI, FCoE). In a nutshell, ESOS® can easily turn a server with the appropriate hardware into a disk array that sits on your enterprise Storage Area Network (SAN) providing sharable block-level storage volumes. Typical uses for an ESOS® "storage server" include VMFS datastores on VMware ESX/ESXi, Windows NTFS volumes, Linux disks, etc.
 
