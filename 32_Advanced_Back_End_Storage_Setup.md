@@ -417,9 +417,17 @@ To add the cache back in, you will need to recreate the cache pool from scratch 
 <br>
 <br>
 
-<h3>Automatic Tiered Block Devices (BTIER)</h3>
-TODO<br>
-<br>
+### Automatic Tiered Block Devices (BTIER) ###
+BTIER configuration should be similar to Linux distributions. There is a decent article [here](http://www.lessfs.com/wordpress/?p=924) on configuring BTIER. Skip past the building/installation part and start with configuring BTIER devices in that article.
+
+As an example configuration, assuming we have a Linux RAID (md) RAID1 volume that consists of two SSDs (md0) and a Linux RAID RAID5 volume that contains several SATA drives (md1), then we can create a BTIER device like this:
+    btier_setup -f /dev/md0:/dev/md1 -B -c
+
+Please note: The "-c" flag is only used when the BTIER device is initially created. Using "-c" writes the initial metadata to the underlying disks. The system should now show a new device: /dev/sdtiera
+
+Use this block device as you would normally when creating SCST devices. Add the following line to the "/etc/bttab" configuration file to make the BTIER device persist between reboots:
+    /dev/md0:/dev/md1
+
 Special thanks to Riccardo Bicelli for creating a BTIER resource agent (RA) for use with Pacemaker. This RA is included in ESOS; here is his original post for the BTIER RA: <a href='http://think-brick.blogspot.it/2014/09/btier-resource-agents-for-pacemaker.html'>http://think-brick.blogspot.it/2014/09/btier-resource-agents-for-pacemaker.html</a>
 
 Example usage in ESOS:<br>
