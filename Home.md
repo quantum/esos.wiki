@@ -19,3 +19,4 @@
 | [[41_Hosts_and_Initiators]]              | Creating host groups and adding initiators. |
 | [[51_Device_Configuration]]              | Configuring SCST devices on your ESOS storage server. |
 | [[61_Target_Configuration]]              | Enabling and configuring SCST targets. |
+| [[71_ALUA_Configuration]]                | Learn about configuring SCST's implicit ALUA. |
