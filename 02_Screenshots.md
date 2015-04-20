@@ -73,7 +73,8 @@
 <img src='http://enterprise-storage-os.googlecode.com/files/tui_ss_xterm_add_init_1.png' />  
 
 ### TUI - Add SCST Device (xterm)</h3>
-<img src='http://enterprise-storage-os.googlecode.com/files/tui_ss_xterm_add_dev_1.png' />   
+<img src='http://enterprise-storage-os.googlecode.com/files/tui_ss_xterm_add_dev_1.png' />  
+  
 
 ### TUI - Add SCST Device (xterm)</h3>
 <img src='http://enterprise-storage-os.googlecode.com/files/tui_ss_xterm_add_dev_2.png' />
