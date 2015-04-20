@@ -80,23 +80,24 @@ ESOS uses the software projects listed below; you can check the <a href='https:/
 * less
 * fio
 
-Several other proprietary pieces are options that can be downloaded and included at install time:<br>
+Several other proprietary pieces are options that can be downloaded and included at install time:
 * MegaCli64 (for LSI Logic MegaRAID controllers)
 * arcconf (for Adaptec AACRAID controllers)
 * hpacucli (for HP Smart Array controllers)
 * cli64 (for Areca RAID controllers)
 * tw_cli.x86_64 (for 3ware SATA/SAS RAID controllers)
+
 ***
 
 ### How It Works ###
 ESOS boots from a USB flash drive; all of the binaries/files/directories/etc. are loaded into memory on boot. If the USB flash drive fails, the system will keep running normally until the failed flash drive can be addressed (replaced). Configuration files and settings are sync'd to a file system since ESOS is volatile (memory resident). Log files are also archived to the USB drive on shutdown/restart or if the file system grows too large. This also provides an easy and reversible upgrade procedure: You simply create a new, updated ESOS USB flash drive, copy your configuration to it, and boot the new drive -- if you happen to experience an issue with the new version, you can always boot back into your previous ESOS USB drive.
 
 Here is a high level step-through of the ESOS boot process:
-1 The ESOS USB flash drive is used as the BIOS boot device.
-2 GRUB is loaded; user can select between ESOS 'Production' or 'Debug' kernel/modules.
-3 Selected kernel (and initramfs image) is loaded; initramfs init then takes care of various prep. tasks, initializes tmpfs file system (RAM) and then extracts root image into newly created tmpfs file system.
-4 Control is then passed to init and the rc/init scripts are executed.
-5 Running ESOS configuration is synchronized with USB flash drive.
-6 Various daemons (sshd, crond, etc.) are started, HBA/HCA/CNA and SCST modules are loaded.
+1. The ESOS USB flash drive is used as the BIOS boot device.
+1. GRUB is loaded; user can select between ESOS 'Production' or 'Debug' kernel/modules.
+1. Selected kernel (and initramfs image) is loaded; initramfs init then takes care of various prep. tasks, initializes tmpfs file system (RAM) and then extracts root image into newly created tmpfs file system.
+1. Control is then passed to init and the rc/init scripts are executed.
+1. Running ESOS configuration is synchronized with USB flash drive.
+1. Various daemons (sshd, crond, etc.) are started, HBA/HCA/CNA and SCST modules are loaded.
 
 In the hopefully rare case of kernel panics, kexec is implemented in ESOS. At boot, a crash dump kernel is loaded. If/when the kernel panics, the system loads the crash dump kernel. The initramfs init script is ran again and it looks for the '/proc/vmcore' file indicating the crash dump kernel is running, due to a kernel panic. The vmcore file is then compressed and saved onto the "esos_logs" filesystem. Finally the system does a full reboot and boots back into the normal/production ESOS kernel. The start-up scripts look for any saved vmcore files and will email an alert. This is all fully automated -- the idea is to save the kernel panic information for diagnosing at a later time and get your ESOS storage server back into production mode as quickly as possible.
