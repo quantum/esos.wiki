@@ -1,11 +1,9 @@
 ### Introduction ###
 ESOS started with an internal need for a fully functioning SCST / Linux system that could easily be deployed to new servers. We also wanted this Linux "distribution" to be fully optimized for SCST and include necessary RAID controller tools/utilities so new volumes could easily be provisioned/modified from inside the OS.
 
-After some time passed and our comfort level with ESOS/SCST grew, we realized the next logical step: Highly available storage clusters. We pumped a number of new features (software projects) into ESOS, including, but not limited to DRBD, LVM2, Linux software RAID (md), mhVTL, and a full-featured cluster stack (Pacemaker + Corosync).
+After some time passed and our comfort level with ESOS/SCST grew, we realized the next logical step: Highly available storage clusters. We pumped a number of new features (software projects) into ESOS, including, but not limited to DRBD, LVM2, Linux software RAID (md), mhVTL, and a full-featured cluster stack (Pacemaker + Corosync).  
 
-<br>
-
-<h3>Included Projects</h3>
+### Included Projects ###
 ESOS uses the software projects listed below; you can check the <a href='https://code.google.com/p/enterprise-storage-os/source/browse/trunk/Makefile.in'>Makefile</a> (trunk) for the specific versions (varies by release).<br>
 <ul><li>Linux kernel<br>
 </li><li>SCST<br>
