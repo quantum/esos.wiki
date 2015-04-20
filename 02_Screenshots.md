@@ -66,15 +66,24 @@
 ### TUI - Enable/Disable Target (xterm)</h3>
 <img src='http://enterprise-storage-os.googlecode.com/files/tui_ss_xterm_enbl_dsbl_tgt_1.png' />  
 
+<br>
+
 ### TUI - Add iSCSI Target (xterm)</h3>
 <img src='http://enterprise-storage-os.googlecode.com/files/tui_ss_xterm_add_iscsi_1.png' />  
+
+<br>
 
 ### TUI - Add Initiator (xterm)</h3>
 <img src='http://enterprise-storage-os.googlecode.com/files/tui_ss_xterm_add_init_1.png' />  
 
+<br>
+
 ### TUI - Add SCST Device (xterm)</h3>
-<img src='http://enterprise-storage-os.googlecode.com/files/tui_ss_xterm_add_dev_1.png' />  
+<img src='http://enterprise-storage-os.googlecode.com/files/tui_ss_xterm_add_dev_1.png' />
   
+<br>
 
 ### TUI - Add SCST Device (xterm)</h3>
 <img src='http://enterprise-storage-os.googlecode.com/files/tui_ss_xterm_add_dev_2.png' />
+
+<br>
