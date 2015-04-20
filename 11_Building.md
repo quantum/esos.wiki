@@ -43,29 +43,29 @@ Using _SUSE Linux Enterprise Server 12 x86_64_ as your build host:
 ***
 
 ### Building ESOS ###
-Pull down the sources from GitHub:
+Pull down the sources from GitHub:  
 `git clone https://github.com/astersmith/esos.git`
 `cd esos`
 
-If building the bleeding edge ESOS (unstable):
+If building the bleeding edge ESOS (unstable):  
 `git checkout master`
 
-If building the stable branch of ESOS:
+If building the stable branch of ESOS:  
 `git checkout 0.1.x`
 
-Generate the configure script:
+Generate the configure script:  
 `autoconf`
 
-After you have generated the configure script above, you then need to run the configure script. There are several build-time options for ESOS (check with --help):
+After you have generated the configure script above, you then need to run the configure script. There are several build-time options for ESOS (check with --help):  
 `./configure`
 
-Finally, run make, which will fetch, extract, and build everything (adjust make jobs to your liking):
+Finally, run make, which will fetch, extract, and build everything (adjust make jobs to your liking):  
 `make -j4`
 
-After everything has been built, you will then need to create the disk image file (requires root privileges):
+After everything has been built, you will then need to create the disk image file (requires root privileges):  
 `sudo make image`
 
-You may now optionally create a package distribution (tarball) file if you desire:
+You may now optionally create a package distribution (tarball) file if you desire:  
 `make pkg_dist`
 
 These are the same steps that the Buildbot host/software uses to create the packages that are available on the downloads page.
