@@ -57,7 +57,7 @@ Although Linux provides drivers for a ton of different NICs, we tried to keep it
 </li><li>Cisco VIC Ethernet NIC adapter<br>
 </li><li>Intel 10GbE PCI Express adapters<br>
 </li><li>Intel PRO/10GbE adapters<br>
-</li><li>Mellanox Technologies ConnectX 10Gbit Ethernet adapters<br>
+</li><li>Mellanox Technologies ConnectX (including ConnectX-3) 10Gbit Ethernet adapters<br>
 </li><li>Broadcom NetXtremeII 10Gb cards (with iSCSI/FCoE initiator offload support)<br>
 </li><li>QLogic QLCNIC 1/10Gb CNAs (QLE8240, QLE8242)<br>
 </li><li>QLogic QLGE ISP8XXX 10Gb Ethernet adapters<br>
