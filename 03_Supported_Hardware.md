@@ -36,7 +36,7 @@ QLogic FC HBAs and FCoE CNAs are fully supported in ESOS. Emulex FC/FCoE product
 <h3>InfiniBand HCAs (Target, Initiator Support)</h3>
 Several different brand/model IB Host Channel Adapters work with ESOS.<br>
 <ul><li>Mellanox InfiniHost Host Channel Adapters (MT23108, MT25208, etc.)<br>
-</li><li>Mellanox ConnectX PCI Express HCAs (MNPH29D-XTR, MHGH28-XTC, etc.)<br>
+</li><li>Mellanox ConnectX PCI Express HCAs (MNPH29D-XTR, MHGH28-XTC, etc.) (Note: Cards like the ConnectX-3 that support Ethernet and IB personalities are Ethernet by default until the IB module is loaded.)<br>
 </li><li>QLogic HTX Host Channel Adapter (QHT7140)<br>
 </li><li>Intel PCIe QLE InfiniBand HCAs (QLogic QLE7340, QLE7280, etc.)<br>
 </li><li>Chelsio iWARP/RDMA T3 1/10 GbE adapters<br>
@@ -57,7 +57,7 @@ Although Linux provides drivers for a ton of different NICs, we tried to keep it
 </li><li>Cisco VIC Ethernet NIC adapter<br>
 </li><li>Intel 10GbE PCI Express adapters<br>
 </li><li>Intel PRO/10GbE adapters<br>
-</li><li>Mellanox Technologies ConnectX (including ConnectX-3) 10Gbit Ethernet adapters<br>
+</li><li>Mellanox Technologies ConnectX 10Gbit Ethernet adapters (Note: Cards like the ConnectX-3 that support Ethernet and IB personalities are Ethernet by default until the IB module is loaded.)<br>
 </li><li>Broadcom NetXtremeII 10Gb cards (with iSCSI/FCoE initiator offload support)<br>
 </li><li>QLogic QLCNIC 1/10Gb CNAs (QLE8240, QLE8242)<br>
 </li><li>QLogic QLGE ISP8XXX 10Gb Ethernet adapters<br>
