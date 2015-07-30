@@ -13,7 +13,8 @@
 | [[13_Upgrading]]                         | Learn how to upgrade ESOS on your system. |
 | [[21_Initial_System_Configuration]]      | Setting up after the first boot. |
 | [[22_Advanced_System_Configuration]]     | Extra and advanced system configuration options (SCST settings, HA, etc.). |
-| [[23_System_and_Performance_Monitoring]] | Monitoring your ESOS system and performance statistics.
+| [[23_System_and_Performance_Monitoring]] | Monitoring your ESOS system and performance statistics. |
+| [[24_System_Customization]]              | How to customize your ESOS install or make atypical changes. |
 | [[31_Basic_Back_End_Storage_Setup]]      | Configuring your back-storage: RAID volumes, file systems, virtual disk files, etc. |
 | [[32_Advanced_Back_End_Storage_Setup]]   | DRBD, software RAID (md), LVM2, and CLI RAID tool information. |
 | [[41_Hosts_and_Initiators]]              | Creating host groups and adding initiators. |
