@@ -1,7 +1,7 @@
 ### Upgrading ESOS (master branch, after 20150730) ###
 In recent development snapshots of ESOS (master), the upgrade procedure / image installation system as changed greatly. If you're using ESOS packages from the master branch, continue reading this section. If you're using a build from the 0.1.x branch, continue with the sections below.
 
-ESOS now has two different image "slots": Primary, and secondary. On a new clean ESOS USB flash drive, only the primary slot will be populated with an image. After upgrading ESOS in-place, the primary image will move the secondary slot, and the new/upgrade image will be copied to the primary slot. This allows you to maintain two different versions of ESOS -- you can easily boot into the previous version if any issues arise.
+ESOS now has two different image "slots": Primary, and secondary. On a new clean ESOS USB flash drive, only the primary slot will be populated with an image. After upgrading ESOS in-place, the primary image will move to the secondary slot, and the new/upgrade image will be copied to the primary slot. This allows you to maintain two different versions of ESOS -- you can easily boot into the previous version if any issues arise.
 
 To upgrade, simply SCP (transfer) the new ESOS package to the running ESOS host. Place the archive in the /tmp directory, extract the archive, and run the "install.sh" script. At least 5 GB of /tmp space is required, and the installation script will increase the /tmp file system automatically. The installer will detect a running ESOS system and proceed in upgrade mode. Only the new kernel images and root file system images are copied over, no configuration files, partitions, or proprietary CLI tools are touched.
 ***
