@@ -24,7 +24,7 @@ Removing iSCSI targets is just as simple as creating them in the TUI (Targets ->
 
 <br>
 
-<h3>Hardware FCoE Targets (QLogic/Emulex/Chelsio FCoE CNA)</h3>
+<h3>Hardware FCoE Targets (QLogic/Emulex/~~Chelsio~~ FCoE CNA)</h3>
 ESOS includes built-in support for QLogic FCoE CNAs via the QLogic/SCST qla2x00t target driver.<br>
 <br>
 Emulex FCoE CNAs (SLI-4) are supported via a build-time option (using "--with-ocs_sdk" with the autoconf script). This requires the Emulex OCS SDK (available from Emulex via registration).<br>
