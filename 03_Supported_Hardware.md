@@ -24,12 +24,12 @@ While there is support for a number of different RAID controllers, not all brand
 <br>
 
 <h3>Fibre Channel HBAs / FCoE CNAs (Target, Initiator Support)</h3>
-QLogic FC HBAs and FCoE CNAs are fully supported in ESOS. Emulex FC/FCoE products based on SLI-4 are supported via the OneCore Storage SDK from Emulex (manual build required). Chelsio T5 10/40 GbE FCoE adapters are supported via the Unified Wire driver (manual build required).<br>
+QLogic FC HBAs and FCoE CNAs are fully supported in ESOS. Emulex FC/FCoE products based on SLI-4 are supported via the OneCore Storage SDK from Emulex (manual build required). <strike>Chelsio T5 10/40 GbE FCoE adapters are supported via the Unified Wire driver (manual build required).</strike><br>
 <ul><li>QLogic QLA2XXX FC Host Bus Adapters (QLE2460, QLE2560, QLA2340, etc.)<br>
 </li><li>QLogic QLE8XXX FCoE Converged Network Adapters (QLE8360, QLE8362, etc.)<br>
 </li><li>Emulex XE201 IOC combo adapters (LPe15004, LPe16000B, LPe16202, and LPe16004)<br>
 </li><li>Emulex XE100-series 10/40 GbE CNAs (OCe14102-UX, OCe14102-UM, OCe14101-NX, OCe14102-NX, and OCe14401-NX)<br>
-</li><li>Chelsio T5 UWire CNAs (T520, T580, T540, and T522)</li></ul>
+</li><li><strike>Chelsio T5 UWire CNAs (T520, T580, T540, and T522)</strike></li></ul>
 
 <br>
 
