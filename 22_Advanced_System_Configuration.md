@@ -204,6 +204,15 @@ Synchronize your configuration:<br>
 
 <br>
 
+<h3>Customize System Service Options</h3>
+You can change the service/daemon options for most user-settable rc scripts using the "/etc/rc.conf" file; uncomment the default "rc.NAME_opts" variable and edit it to your liking.
+
+Synchronize your configuration:<br>
+<pre><code>conf_sync.sh<br>
+</code></pre>
+
+<br>
+
 <h3>NIC Bonding</h3>
 Linux bonding (EtherChannel) is fully supported in ESOS; in order to configure a bond interface you'll need to initially create them using the shell (Interface -> Exit to Shell) like this (the name format bondX is a requirement):<br>
 <pre><code>echo +bond0 &gt; /sys/class/net/bonding_masters<br>
