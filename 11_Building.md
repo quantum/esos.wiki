@@ -44,7 +44,7 @@ Using _SUSE Linux Enterprise Server 12 x86_64_ as your build host:
 
 ### Building ESOS ###
 Pull down the sources from GitHub:  
-`git clone https://github.com/astersmith/esos.git`
+`git clone https://github.com/parodyne/esos.git`
 `cd esos`
 
 If building the bleeding edge ESOS (unstable):  
