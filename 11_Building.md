@@ -27,18 +27,18 @@ Using _Fedora 16 Desktop Edition x86_64_ as your build host:
 Using _Ubuntu 12.04.2 LTS x86_64_ as your build host:
 * Standard/basic install, defaults for everything.
 * apt-get install build-essential
-* apt-get install subversion autoconf gawk flex bison gcc-multilib unzip libtinfo-dev libtool lsscsi kpartx libxslt1-dev groff gettext xsltproc pkg-config autopoint zip
+* apt-get install git autoconf gawk flex bison gcc-multilib unzip libtinfo-dev libtool lsscsi kpartx libxslt1-dev groff gettext xsltproc pkg-config autopoint zip
 
 Using _SUSE Linux Enterprise Desktop 11.4 x86_64_ as your build host:
 * Standard/basic install, defaults for everything.
 * zypper install -t pattern "devel_C_C++"
 * zypper install -t pattern "linux_kernel_devel"
-* zypper install subversion kpartx libxslt
+* zypper install git kpartx libxslt
 
 Using _SUSE Linux Enterprise Server 12 x86_64_ as your build host:
 * Standard/basic install, defaults for everything.
 * zypper install -t pattern "SDK-C-C++"
-* zypper install subversion kpartx libxslt1 groff-full
+* zypper install git kpartx libxslt1 groff-full
 
 ***
 
