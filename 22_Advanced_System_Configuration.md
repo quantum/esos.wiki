@@ -250,6 +250,15 @@ To disable auto-negotiation and set the speed to "100 Mbps" and duplex to "full"
 
 You can also use this setting to configure additional interface options that are supported using "ethtool -s" -- see the <code>ethtool</code> manual page for details.<br>
 <br>
+
+<h3>VLAN Support</h3>
+VLAN interfaces can be created from the CLI from the CLI (Interface -> Exit to Shell) before using the TUI to configure them.<br>
+<br>
+To create a new VLAN interface on physical interface "eno1" for VLAN ID "5" use a command like this:<br>
+<pre><code>vconfig add eno1 5<br>
+</code></pre>
+
+After the VLAN interface has been added, you can then exit the shell, and from the TUI configure the VLAN interface (System -> Network Settings). Select the VLAN interface then you can select the IP setting (DHCP or static). Apply the settings by restarting the network stack when prompted.<br>
 <br>
 
 <h3>What's Next</h3>
