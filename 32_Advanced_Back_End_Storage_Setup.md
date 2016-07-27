@@ -447,7 +447,7 @@ quit<br>
 <h3>Ceph RBD Mapping</h3>
 In ESOS, you can use a Ceph RBD image as a back-end block device (mapped to). You can then treat this as a normal block device and use it with vdisk_blockio, or put a file system on it and use vdisk_fileio.<br>
 <br>
-Edit the /etc/ceph/ceph.conf file and add your monitors (nodes) to the configuration file; this allows your Ceph cluster to be discovered. Here is an example:<br>
+Edit the /etc/ceph/ceph.conf file and add your monitors (nodes) to the configuration file; this allows your Ceph cluster to be discovered. Make sure you have a mon_hosts line in /etc/ceph/ceph.conf that enumerates all Ceph monitors. Here is an example:<br>
 <pre><code>[mon.0]<br>
          host = node1<br>
          mon addr = 192.168.1.101:6789<br>
