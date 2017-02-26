@@ -50,19 +50,19 @@ scstadmin -issue_lip
 ```
 
 You should now have a brand new volume available on the initiator side. Again, please see the SCST documentation -- the above was just one example, SCST can do a whole lot more.
+***
 
-<br>
+### Configuring Targets: iSCSI ###
+In this example, we will be making use of SCST's BLOCKIO mode for our storage device. ESOS supports several different NIC / CNA / TCP Offload Engine (TOE) combinations; see the <a href='Supported_Hardware.md'>Supported_Hardware</a> document for more information.
 
-<h3>Configuring Targets: iSCSI</h3>
-In this example, we will be making use of SCST's BLOCKIO mode for our storage device. ESOS supports several different NIC / CNA / TCP Offload Engine (TOE) combinations; see the <a href='Supported_Hardware.md'>Supported_Hardware</a> document for more information.<br>
-<br>
-The first step is creating the virtual disk using BLOCKIO mode (vdisk_blockio):<br>
-<pre><code>scstadmin -open_dev test_disk_1 -handler vdisk_blockio -attributes filename=/dev/sda,blocksize=512<br>
-scstadmin -set_dev_attr test_disk_1 -attributes threads_pool_type=per_initiator,threads_num=4<br>
-</code></pre>
+The first step is creating the virtual disk using BLOCKIO mode (vdisk_blockio):
+```
+scstadmin -open_dev test_disk_1 -handler vdisk_blockio -attributes filename=/dev/sda,blocksize=512
+scstadmin -set_dev_attr test_disk_1 -attributes threads_pool_type=per_initiator,threads_num=4
+```
 
-Before creating the iSCSI target(s) in SCST, you will need to come up with a iSCSI Qualified Name (IQN) for each target on your ESOS storage server. <a href='http://tools.ietf.org/html/rfc3721#section-1.1'>RFC 3721</a> contains more information and examples on IQN, but briefly it goes like this (example taken from Wikipedia):<br>
-<br>
+Before creating the iSCSI target(s) in SCST, you will need to come up with a iSCSI Qualified Name (IQN) for each target on your ESOS storage server. <a href='http://tools.ietf.org/html/rfc3721#section-1.1'>RFC 3721</a> contains more information and examples on IQN, but briefly it goes like this (example taken from Wikipedia):
+
 <pre><code>                 Naming     Optional String Defined By<br>
     Type  Date   Authority  "example.com" Naming Authority<br>
     +--++------++---------++-----------------------------+<br>
@@ -74,70 +74,82 @@ Before creating the iSCSI target(s) in SCST, you will need to come up with a iSC
     iqn.2001-04.com.example:storage.disk2.sys1.xyz<br>
 </code></pre>
 
-<ul><li>'Type' is always the string "iqn"<br>
-</li><li>'Date' is the date that the naming authority took ownership of the domain in "yyyy-mm" format<br>
-</li><li>'Naming Authority' is the reversed domain name of the authority (eg, example.com is com.example)<br>
-</li><li>The last section is optional; prefix with a ':' and give a storage target name specified by the naming authority</li></ul>
+* 'Type' is always the string "iqn"
+* 'Date' is the date that the naming authority took ownership of the domain in "yyyy-mm" format
+* 'Naming Authority' is the reversed domain name of the authority (eg, example.com is com.example)
+* The last section is optional; prefix with a ':' and give a storage target name specified by the naming authority
 
-Once you have a decided on a name, you can now create the iSCSI target using <code>scstadmin</code>:<br>
-<pre><code>scstadmin -add_target iqn.2012-02.local.esoshost:storage1 -driver iscsi<br>
-</code></pre>
+Once you have a decided on a name, you can now create the iSCSI target using `scstadmin`:
+```
+scstadmin -add_target iqn.2012-02.local.esoshost:storage1 -driver iscsi
+```
 
-We can now create a security group for our new iSCSI target so only specified initiators can access the storage:<br>
-<pre><code>scstadmin -add_group myserver -driver iscsi -target iqn.2012-02.local.esoshost:storage1<br>
-</code></pre>
+We can now create a security group for our new iSCSI target so only specified initiators can access the storage:
+```
+scstadmin -add_group myserver -driver iscsi -target iqn.2012-02.local.esoshost:storage1
+```
 
-Now add an initiator to the group:<br>
-<pre><code>scstadmin -add_init iqn.1991-05.com.microsoft:computer.domain -driver iscsi -target iqn.2012-02.local.esoshost:storage1 -group myserver<br>
-</code></pre>
+Now add an initiator to the group:
+```
+scstadmin -add_init iqn.1991-05.com.microsoft:computer.domain -driver iscsi -target iqn.2012-02.local.esoshost:storage1 -group myserver
+```
 
-Next we will setup our BLOCKIO device as LUN 0 in our security group:<br>
-<pre><code>scstadmin -add_lun 0 -driver iscsi -target iqn.2012-02.local.esoshost:storage1 -group myserver -device test_disk_1<br>
-</code></pre>
+Next we will setup our BLOCKIO device as LUN 0 in our security group:
+```
+scstadmin -add_lun 0 -driver iscsi -target iqn.2012-02.local.esoshost:storage1 -group myserver -device test_disk_1
+```
 
-Finally we can enable the iSCSI target:<br>
-<pre><code>scstadmin -enable_target iqn.2012-02.local.esoshost:storage1 -driver iscsi<br>
-scstadmin -set_drv_attr iscsi -attributes enabled=1<br>
-</code></pre>
+Finally we can enable the iSCSI target:
+```
+scstadmin -enable_target iqn.2012-02.local.esoshost:storage1 -driver iscsi
+scstadmin -set_drv_attr iscsi -attributes enabled=1
+```
 
-Don't forget to save your SCST configuration:<br>
-<pre><code>scstadmin -nonkey -write_config /etc/scst.conf<br>
-</code></pre>
+Don't forget to save your SCST configuration:
+```
+scstadmin -nonkey -write_config /etc/scst.conf
+```
 
-You can now discover the new target via your iSCSI initiator.<br>
-<br>
-<br>
+You can now discover the new target via your iSCSI initiator.
+***
 
-<h3>Configuring Targets: IB / SRP</h3>
-Again, in this example we will use BLOCKIO mode for our device. We start with creating the SCST device, and then move to configuring the security group, and adding the LUN. This example uses InfiniBand/SRP (ib_srpt SCST driver) as the target.<br>
-<br>
-The first step is creating the virtual disk using BLOCKIO mode (vdisk_blockio):<br>
-<pre><code>scstadmin -open_dev test_disk_1 -handler vdisk_blockio -attributes filename=/dev/sda,blocksize=512<br>
-scstadmin -set_dev_attr test_disk_1 -attributes threads_pool_type=per_initiator,threads_num=4<br>
-</code></pre>
+### Configuring Targets: IB / SRP ###
+Again, in this example we will use BLOCKIO mode for our device. We start with creating the SCST device, and then move to configuring the security group, and adding the LUN. This example uses InfiniBand/SRP (ib_srpt SCST driver) as the target.
 
-Next, we need the ib_srpt target name. The <code>scstadmin</code> utility has lots of useful functions for getting information from SCST too; see the SCST documentation for more details.<br>
-<pre><code>scstadmin -list_target -driver ib_srpt<br>
-</code></pre>
+The first step is creating the virtual disk using BLOCKIO mode (vdisk_blockio):
+```
+scstadmin -open_dev test_disk_1 -handler vdisk_blockio -attributes filename=/dev/sda,blocksize=512
+scstadmin -set_dev_attr test_disk_1 -attributes threads_pool_type=per_initiator,threads_num=4
+```
 
-Now we create a security group for the InfiniBand/SRP target:<br>
-<pre><code>scstadmin -add_group myserver -driver ib_srpt -target ib_srpt_target_0<br>
-</code></pre>
+Next, we need the ib_srpt target name. The `scstadmin` utility has lots of useful functions for getting information from SCST too; see the SCST documentation for more details.
+```
+scstadmin -list_target -driver ib_srpt
+```
 
-Now add the IB/SRP initiator to the security group:<br>
-<pre><code>scstadmin -add_init 0x0002c9020022f9fd0002c802003210cb -driver ib_srpt -target ib_srpt_target_0 -group myserver<br>
-</code></pre>
+Now we create a security group for the InfiniBand/SRP target:
+```
+scstadmin -add_group myserver -driver ib_srpt -target ib_srpt_target_0
+```
 
-Next add the LUN mapping (0) for our BLOCKIO device:<br>
-<pre><code>scstadmin -add_lun 0 -driver ib_srpt -target ib_srpt_target_0 -group myserver -device test_disk_1<br>
-</code></pre>
+Now add the IB/SRP initiator to the security group:
+```
+scstadmin -add_init 0x0002c9020022f9fd0002c802003210cb -driver ib_srpt -target ib_srpt_target_0 -group myserver
+```
 
-Finally, enable the IB/SRP target:<br>
-<pre><code>scstadmin -enable_target ib_srpt_target_0 -driver ib_srpt<br>
-</code></pre>
+Next add the LUN mapping (0) for our BLOCKIO device:
+```
+scstadmin -add_lun 0 -driver ib_srpt -target ib_srpt_target_0 -group myserver -device test_disk_1
+```
 
-Save your SCST configuration:<br>
-<pre><code>scstadmin -nonkey -write_config /etc/scst.conf<br>
-</code></pre>
+Finally, enable the IB/SRP target:
+```
+scstadmin -enable_target ib_srpt_target_0 -driver ib_srpt
+```
+
+Save your SCST configuration:
+```
+scstadmin -nonkey -write_config /etc/scst.conf
+```
 
 You can now re-scan from the initiator side to access the new target.
