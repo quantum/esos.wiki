@@ -10,8 +10,8 @@ You can then `scp` the tarballs to another machine to examine, or you can take a
 There is also a function in the TUI that can be used to easily generate a support archive (Interface -> Support Bundle). This "support bundle" will contain logs from the current set located in /var/log and all of the configuration files from /etc. Obvious files that contain sensitive information are filtered out (eg, SSH key files, /etc/shadow, etc.) from the tarball, but _you should examine the contents of this archive before posting it publicly_.
 
 Another important feature of ESOS is that there are two different kernels. You'll notice two options when booting ESOS (GRUB):
-  * ESOS - Enterprise Storage OS $VERSION <**Production**>
-  * ESOS - Enterprise Storage OS $VERISON <**Debug**>
+* ESOS - Enterprise Storage OS $VERSION <**Production**>
+* ESOS - Enterprise Storage OS $VERISON <**Debug**>
 
 The "Production" kernel/mode is what you will typically run in -- its using a kernel with minimal debugging options set and SCST setup for performance.
 
@@ -22,42 +22,42 @@ The advantage is you can easily reboot and switch to debugging mode if you are h
 The init/rc boot messages are also logged to a text file (via bootlogd): /var/log/boot
 
 Check this file if you get a message indicating SCST is not running. Chances are there is some missing SCST device and SCST is automatically unloaded to prevent clobbering the SCST configuration file (/etc/scst.conf).
+***
 
-<br>
+### Kernel Panics ###
+Kdump is implemented in ESOS to capture the memory in case of a system kernel panic. When/if a kernel panic occurs, the dump-capture kernel is loaded and the old memory image (/proc/vmcore) is saved to the "esos_logs" filesystem and then the system is rebooted and the default (production) kernel will be booted like normal.
 
-<h3>Kernel Panics</h3>
-Kdump is implemented in ESOS to capture the memory in case of a system kernel panic. When/if a kernel panic occurs, the dump-capture kernel is loaded and the old memory image (/proc/vmcore) is saved to the "esos_logs" filesystem and then the system is rebooted and the default (production) kernel will be booted like normal.<br>
-<br>
-If you are unlucky enough to experience a kernel panic, you can retrieve the vmcore file from the esos_logs (label) file system. The vmcore file is a dump of the memory, so it may be quite large; its best to <code>scp</code> it to another machine before decompressing and analyzing.<br>
-<br>
-<br>
+If you are unlucky enough to experience a kernel panic, you can retrieve the vmcore file from the esos_logs (label) file system. The vmcore file is a dump of the memory, so it may be quite large; its best to `scp` it to another machine before decompressing and analyzing.
+***
 
-<h3>Performance Issues</h3>
-These types of issues can sometimes be quite difficult to diagnose. Assuming the performance problem is realized at the initiator end, you would probably then want to test the performance of your back-end storage to see if that is culprit. ESOS includes <code>fio</code>, a very useful tool that aids in diagnosing these types of problems.<br>
-<br>
+### Performance Issues ###
+These types of issues can sometimes be quite difficult to diagnose. Assuming the performance problem is realized at the initiator end, you would probably then want to test the performance of your back-end storage to see if that is culprit. ESOS includes <code>fio</code>, a very useful tool that aids in diagnosing these types of problems.
+
 We'll show a few examples of using fio to perform some tests on block devices from "inside" ESOS. <b>While performing tests using fio that consist only of reads is probably safe, using writes is definitely not if you have data that you care about! You have been warned!</b>
 
-4K random, 100% reads:<br>
-<pre><code>fio --bs=4k --direct=1 --rw=randread --ioengine=libaio --iodepth=64 --name=/dev/sdd --runtime=60<br>
-</code></pre>
+4K random, 100% reads:
+```
+fio --bs=4k --direct=1 --rw=randread --ioengine=libaio --iodepth=64 --name=/dev/sdd --runtime=60
+```
 
-4K random, 100% writes:<br>
-<pre><code>fio --bs=4k --direct=1 --rw=randwrite --ioengine=libaio --iodepth=64 --name=/dev/sdd --runtime=60<br>
-</code></pre>
+4K random, 100% writes:
+```
+fio --bs=4k --direct=1 --rw=randwrite --ioengine=libaio --iodepth=64 --name=/dev/sdd --runtime=60
+```
 
-4K random, 75% reads + 25% writes:<br>
-<pre><code>fio --bs=4k --direct=1 --rw=randrw --ioengine=libaio --iodepth=64 --rwmixread=75 --rwmixwrite=25 --name=/dev/sdd --runtime=60<br>
-</code></pre>
+4K random, 75% reads + 25% writes:
+```
+fio --bs=4k --direct=1 --rw=randrw --ioengine=libaio --iodepth=64 --rwmixread=75 --rwmixwrite=25 --name=/dev/sdd --runtime=60
+```
 
-These should hopefully at least get you started. The fio tool is very powerful and has extensive documentation (man page) and there are lots of examples available on the 'net.<br>
-<br>
+These should hopefully at least get you started. The fio tool is very powerful and has extensive documentation (man page) and there are lots of examples available on the 'net.
+
 If you find your back-end storage is the culprit, then you'll need to address that. If it turns out your back-end storage is quite speedy, you'll need to look at your SCST configuration, and the other layers (eg, LVM2, DRBD, etc.) in between your underlying storage and the initiators. Don't forget about the SAN fabric either!<br>
-<br>
-<br>
+***
 
-<h3>Getting Help</h3>
-These wiki pages should be the first stop when seeking help or getting questions answered. All of the basic information on using ESOS will be listed in that documentation. If you find some key piece of information missing from the wiki pages that is a necessity, please let us know on the <a href='http://groups.google.com/group/esos-users'>esos-users</a> Google Group.<br>
-<br>
-If you have technical problems or questions, the Google Group (esos-users) is probably the best place to start. Look through the archives for previous posts/answers -- someone may have had your exact problem and may have gotten an answer. It is also worthwhile to take a look on the ESOS Issues (bug tracker) page to see if a bug has been filed, or possibly previously reported and fixed.<br>
-<br>
+### Getting Help ###
+These wiki pages should be the first stop when seeking help or getting questions answered. All of the basic information on using ESOS will be listed in that documentation. If you find some key piece of information missing from the wiki pages that is a necessity, please let us know on the <a href='http://groups.google.com/group/esos-users'>esos-users</a> Google Group.
+
+If you have technical problems or questions, the Google Group (esos-users) is probably the best place to start. Look through the archives for previous posts/answers -- someone may have had your exact problem and may have gotten an answer. It is also worthwhile to take a look on the ESOS Issues (bug tracker) page to see if a bug has been filed, or possibly previously reported and fixed.
+
 Still don't have a solution to your problem or answer to your question? Post on the <a href='http://groups.google.com/group/esos-users'>esos-users</a> Google Group; this group is the ESOS community. Please be clear and concise with your questions/problems when posting to the group. Be sure to do your homework before posting -- no one wants to see a simple question where the answer could be easily Google'd.
