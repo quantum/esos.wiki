@@ -306,156 +306,172 @@ We'll attempt to give a brief setup example for each of these; please consult th
 
 #### bcache ####
 For bcache, you'll first need to identify a caching device (like an SSD drive, or array of SSDs) and a backing device (a slow hard drive, or RAID array of spinning disks). The steps go something like this:
-<ol><li>Create and register the caching device.<br>
-</li><li>Create and register the backing device.<br>
-</li><li>Attach the caching device to the backing device.<br>
-</li><li>You can now use the new bcache block device as any other block device in ESOS (eg, create a virtual disk file system for vdisk_fileio, use the raw block device for LVM, directly with vdisk_blockio, etc.).</li></ol>
+1. Create and register the caching device.
+1. Create and register the backing device.
+1. Attach the caching device to the backing device.
+1. You can now use the new bcache block device as any other block device in ESOS (eg, create a virtual disk file system for vdisk_fileio, use the raw block device for LVM, directly with vdisk_blockio, etc.).
 
-Here is a real example of the commands for a bcache device; '/dev/sdc' is the caching device, '/dev/sdd' is the backing device, and the UUID comes from 'cset.uuid' in the bcache-super-show command:<br>
-<pre><code>make-bcache -C /dev/sdc<br>
-echo "/dev/sdc" &gt; /sys/fs/bcache/register<br>
-make-bcache -B /dev/sdd<br>
-echo "/dev/sdd" &gt; /sys/fs/bcache/register<br>
-bcache-super-show /dev/sdc<br>
-echo "6d4ab278-0844-4a50-8e74-87aeda4fd353" &gt; /sys/block/sdd/bcache/attach<br>
-</code></pre>
+Here is a real example of the commands for a bcache device; '/dev/sdc' is the caching device, '/dev/sdd' is the backing device, and the UUID comes from 'cset.uuid' in the bcache-super-show command:
+```
+make-bcache -C /dev/sdc
+echo "/dev/sdc" &gt; /sys/fs/bcache/register
+make-bcache -B /dev/sdd
+echo "/dev/sdd" &gt; /sys/fs/bcache/register
+bcache-super-show /dev/sdc
+echo "6d4ab278-0844-4a50-8e74-87aeda4fd353" &gt; /sys/block/sdd/bcache/attach
+```
 
-You should now have a /dev/bcacheX device node that you can use.<br>
-<br>
-<h4>dm-cache</h4>
-Now we'll take a look at setting up dm-cache. Two different block devices (or segments) are needed for dm-cache: (1) for the cache metadata, and (1) for the cache regions. For this example setup, we created both on one single SSD-backed volume using LVM. See <a href='http://blog.kylemanna.com/linux/2013/06/30/ssd-caching-using-dmcache-tutorial/'>this</a> article for a more in-depth example; for the example shown below, metadata size was not taken into account.<br>
-<pre><code>pvcreate /dev/sda<br>
-vgcreate ssd_vg /dev/sda<br>
-lvcreate -L 10G -n ssd_metadata ssd_vg<br>
-lvcreate -L 150G -n ssd_blocks ssd_vg<br>
-pvcreate /dev/sdb<br>
-vgcreate slow_disk_vg /dev/sdb<br>
-lvcreate -L 100G -n data_vol slow_disk_vg<br>
-blockdev --getsz /dev/mapper/slow_disk_vg-data_vol<br>
-dmsetup create cached_dev --table '0 209715200 cache /dev/mapper/ssd_vg-ssd_metadata /dev/mapper/ssd_vg-ssd_blocks /dev/mapper/slow_disk_vg-data_vol 512 1 writeback default 0'<br>
-</code></pre>
+You should now have a /dev/bcacheX device node that you can use.
 
-You would now have a '/dev/mapper/cached_dev' device node that can be used for a partition table & file system, raw block device, etc. To make dm-cache devices persist across reboots, you'll need to enable the rc script (rc.dmcache) in the /etc/rc.conf file. Then you'll need to add the commands to create/destroy the dm-cache device(s) using files "/etc/dm-cache.start" and "/etc/dm-cache.stop"; below are examples following suit from above.<br>
-<br>
-<code>/etc/dm-cache.start</code>:<br>
-<pre><code>dmsetup create cached_dev --table '0 209715200 cache /dev/mapper/ssd_vg-ssd_metadata /dev/mapper/ssd_vg-ssd_blocks /dev/mapper/slow_disk_vg-data_vol 512 1 writeback default 0'<br>
-dmsetup resume cached_dev<br>
-</code></pre>
+#### dm-cache ####
+Now we'll take a look at setting up dm-cache. Two different block devices (or segments) are needed for dm-cache: (1) for the cache metadata, and (1) for the cache regions. For this example setup, we created both on one single SSD-backed volume using LVM. See <a href='http://blog.kylemanna.com/linux/2013/06/30/ssd-caching-using-dmcache-tutorial/'>this</a> article for a more in-depth example; for the example shown below, metadata size was not taken into account.
+```
+pvcreate /dev/sda
+vgcreate ssd_vg /dev/sda
+lvcreate -L 10G -n ssd_metadata ssd_vg
+lvcreate -L 150G -n ssd_blocks ssd_vg
+pvcreate /dev/sdb
+vgcreate slow_disk_vg /dev/sdb
+lvcreate -L 100G -n data_vol slow_disk_vg
+blockdev --getsz /dev/mapper/slow_disk_vg-data_vol
+dmsetup create cached_dev --table '0 209715200 cache /dev/mapper/ssd_vg-ssd_metadata /dev/mapper/ssd_vg-ssd_blocks /dev/mapper/slow_disk_vg-data_vol 512 1 writeback default 0'
+```
 
-<code>/etc/dm-cache.stop</code>:<br>
-<pre><code>dmsetup suspend cached_dev<br>
-dmsetup remove cached_dev<br>
-</code></pre>
+You would now have a '/dev/mapper/cached_dev' device node that can be used for a partition table & file system, raw block device, etc. To make dm-cache devices persist across reboots, you'll need to enable the rc script (rc.dmcache) in the /etc/rc.conf file. Then you'll need to add the commands to create/destroy the dm-cache device(s) using files "/etc/dm-cache.start" and "/etc/dm-cache.stop"; below are examples following suit from above.
 
-<h4>EnhanceIO</h4>
-The setup procedure for EnhanceIO cache devices is pretty clear-cut; the source or backing device (the device you want to "enhance") can already contain data and even have a mounted file system while adding/deleting a cache. The <code>eio_cli</code> tool that comes with ESOS is a special version that supports non-udev setups (like mdev in ESOS). EnhanceIO is disabled in ESOS by default; edit the /etc/rc.conf file and set <code>rc.eio_enable</code> to "YES". Next, you'll need to setup your cache device using the <code>eio_cli</code> tool (be sure to always use the "-u" option to disable support for udev):<br>
-<pre><code>eio_cli create -u -d /dev/disk-by-id/SERIAL-B8CEA82A -s /dev/disk-by-id/SERIAL-A65CBA25 -m wb -c my_cache<br>
-</code></pre>
+/etc/dm-cache.start:
+```
+dmsetup create cached_dev --table '0 209715200 cache /dev/mapper/ssd_vg-ssd_metadata /dev/mapper/ssd_vg-ssd_blocks /dev/mapper/slow_disk_vg-data_vol 512 1 writeback default 0'
+dmsetup resume cached_dev
+```
 
-Your backing/source device ("/dev/disk-by-id/SERIAL-B8CEA82A" in this example) is now enhanced! The configuration file that eio_cli and rc.eio use is located here: /etc/eio.conf<br>
-<br>
-<h4>lvmcache</h4>
-You can also use the LVM interface to device-mapper cache (dm-cache). Using it via this method is much simpler compared to setting up dm-cache. First you'll need to make sure LVM is enabled for boot (set "rc.lvm2_enable" to "YES" in /etc/rc.conf).<br>
-<br>
-For this lvmcache setup example, we'll be using (1) SSD SCSI disk (our cache), and (1) 7.2K NL SAS SCSI disk (our backing disk).<br>
-<br>
-Make these SCSI disks into LVM PVs and add both devices to the same volume group (VG):<br>
-<pre><code>pvcreate -v /dev/sdb /dev/sdc<br>
-vgcreate -v VolumeGroup1 /dev/sdb /dev/sdc<br>
-</code></pre>
+/etc/dm-cache.stop:
+```
+dmsetup suspend cached_dev
+dmsetup remove cached_dev
+```
 
-You then need to create (3) logical volumes and allocate to each specific physical disk.<br>
-<br>
-Create a logical volume to use as cache and assign it to the SSD disk (/dev/sdb):<br>
-<pre><code>lvcreate -L 950GB -n lv1_cache VolumeGroup1 /dev/sdb<br>
-</code></pre>
+#### EnhanceIO ####
+The setup procedure for EnhanceIO cache devices is pretty clear-cut; the source or backing device (the device you want to "enhance") can already contain data and even have a mounted file system while adding/deleting a cache. The `eio_cli` tool that comes with ESOS is a special version that supports non-udev setups (like mdev in ESOS). EnhanceIO is disabled in ESOS by default; edit the /etc/rc.conf file and set 'rc.eio_enable' to "YES". Next, you'll need to setup your cache device using the `eio_cli` tool (be sure to always use the "-u" option to disable support for udev):
+```
+eio_cli create -u -d /dev/disk-by-id/SERIAL-B8CEA82A -s /dev/disk-by-id/SERIAL-A65CBA25 -m wb -c my_cache
+```
 
-Create a logical volume to use as the cache metadata and assign it to the SSD (/dev/sdb -- this needs to be about a 1000:1 split):<br>
-<pre><code>lvcreate -L 1GB -n lv1_cache_meta VolumeGroup1 /dev/sdb<br>
-</code></pre>
+Your backing/source device ("/dev/disk-by-id/SERIAL-B8CEA82A" in this example) is now enhanced! The configuration file that eio_cli and rc.eio use is located here: /etc/eio.conf
 
-Create a logical volume to use as the data disk and assign it to the SAS 7.2K NL disk (/dev/sdc):<br>
-<pre><code>lvcreate -L 2TB -n lv1_data VolumeGroup1 /dev/sdc<br>
-</code></pre>
+#### lvmcache ####
+You can also use the LVM interface to device-mapper cache (dm-cache). Using it via this method is much simpler compared to setting up dm-cache. First you'll need to make sure LVM is enabled for boot (set "rc.lvm2_enable" to "YES" in /etc/rc.conf).
 
-Now we need to convert the (2) cache volumes into a "cache pool" (this will add lv1_cache to a cache pool using lv1_cache_meta as the metadata):<br>
-<pre><code>lvconvert --type cache-pool --poolmetadata VolumeGroup1/lv1_cache_meta VolumeGroup1/lv1_cache<br>
-</code></pre>
+For this lvmcache setup example, we'll be using (1) SSD SCSI disk (our cache), and (1) 7.2K NL SAS SCSI disk (our backing disk).
 
-Finally, attach the cache pool to the data volume -- your volume will now be cached:<br>
-<pre><code>lvconvert --type cache --cachepool VolumeGroup1/lv1_cache VolumeGroup1/lv1_data<br>
-</code></pre>
+Make these SCSI disks into LVM PVs and add both devices to the same volume group (VG):
+```
+pvcreate -v /dev/sdb /dev/sdc
+vgcreate -v VolumeGroup1 /dev/sdb /dev/sdc
+```
 
-How to "un-cache" a logical volume... all you need to do is remove the cache pool logical volume (LVM will then copy the unwritten data to the data drive then remove the cache and metadata volumes):<br>
-<pre><code>lvremove VolumeGroup1/lv1_cache<br>
-</code></pre>
+You then need to create (3) logical volumes and allocate to each specific physical disk.
 
-To add the cache back in, you will need to recreate the cache pool from scratch and assign it back to the logical volume.<br>
-<br>
-<br>
+Create a logical volume to use as cache and assign it to the SSD disk (/dev/sdb):
+```
+lvcreate -L 950GB -n lv1_cache VolumeGroup1 /dev/sdb
+```
+
+Create a logical volume to use as the cache metadata and assign it to the SSD (/dev/sdb -- this needs to be about a 1000:1 split):
+```
+lvcreate -L 1GB -n lv1_cache_meta VolumeGroup1 /dev/sdb
+```
+
+Create a logical volume to use as the data disk and assign it to the SAS 7.2K NL disk (/dev/sdc):
+```
+lvcreate -L 2TB -n lv1_data VolumeGroup1 /dev/sdc
+```
+
+Now we need to convert the (2) cache volumes into a "cache pool" (this will add lv1_cache to a cache pool using lv1_cache_meta as the metadata):
+```
+lvconvert --type cache-pool --poolmetadata VolumeGroup1/lv1_cache_meta VolumeGroup1/lv1_cache
+```
+
+Finally, attach the cache pool to the data volume -- your volume will now be cached:
+```
+lvconvert --type cache --cachepool VolumeGroup1/lv1_cache VolumeGroup1/lv1_data
+```
+
+How to "un-cache" a logical volume... all you need to do is remove the cache pool logical volume (LVM will then copy the unwritten data to the data drive then remove the cache and metadata volumes):
+```
+lvremove VolumeGroup1/lv1_cache
+```
+
+To add the cache back in, you will need to recreate the cache pool from scratch and assign it back to the logical volume.
+***
 
 ### Automatic Tiered Block Devices (BTIER) ###
 BTIER configuration should be similar to Linux distributions. There is a decent article [here](http://www.lessfs.com/wordpress/?p=924) on configuring BTIER. Skip past the building/installation part and start with configuring BTIER devices in that article.
 
 As an example configuration, assuming we have a Linux RAID (md) RAID1 volume that consists of two SSDs (md0) and a Linux RAID RAID5 volume that contains several SATA drives (md1), then we can create a BTIER device like this:
-<code>btier_setup -f /dev/md0:/dev/md1 -B -c</code>
+```
+btier_setup -f /dev/md0:/dev/md1 -B -c
+```
 
 Please note: The "-c" flag is only used when the BTIER device is initially created. Using "-c" writes the initial metadata to the underlying disks. The system should now show a new device: /dev/sdtiera
 
 Use this block device as you would normally when creating SCST devices. Add the following line to the "/etc/bttab" configuration file to make the BTIER device persist between reboots:
-<code>/dev/md0:/dev/md1</code>
+```
+/dev/md0:/dev/md1
+```
 
 Special thanks to Riccardo Bicelli for creating a BTIER resource agent (RA) for use with Pacemaker. This RA is included in ESOS; here is his original post for the BTIER RA: <a href='http://think-brick.blogspot.it/2014/09/btier-resource-agents-for-pacemaker.html'>http://think-brick.blogspot.it/2014/09/btier-resource-agents-for-pacemaker.html</a>
 
-Example usage in ESOS:<br>
-<pre><code>crm<br>
-cib new btier<br>
-configure primitive p_btier ocf:esos:btier \ <br>
-params tier_devices="/dev/sda:/dev/sdb" \<br>
-device_name="mybtierdev01"<br>
-op monitor interval="10s"<br>
-configure show<br>
-cib commit btier<br>
-quit<br>
-</code></pre>
+Example usage in ESOS:
+```
+crm
+cib new btier
+configure primitive p_btier ocf:esos:btier \
+params tier_devices="/dev/sda:/dev/sdb" \
+device_name="mybtierdev01"
+op monitor interval="10s"
+configure show
+cib commit btier
+quit
+```
+***
 
-<br>
+### Ceph RBD Mapping ###
+In ESOS, you can use a Ceph RBD image as a back-end block device (mapped to). You can then treat this as a normal block device and use it with vdisk_blockio, or put a file system on it and use vdisk_fileio.
 
-<h3>Ceph RBD Mapping</h3>
-In ESOS, you can use a Ceph RBD image as a back-end block device (mapped to). You can then treat this as a normal block device and use it with vdisk_blockio, or put a file system on it and use vdisk_fileio.<br>
-<br>
-Edit the /etc/ceph/ceph.conf file and add your monitors (nodes) to the configuration file; this allows your Ceph cluster to be discovered. Make sure you have a mon_hosts line in /etc/ceph/ceph.conf that enumerates all Ceph monitors. Here is an example:<br>
-<pre><code>mon_host = 192.168.1.101,192.168.1.102,192.168.1.103<br>
-</code></pre>
+Edit the /etc/ceph/ceph.conf file and add your monitors (nodes) to the configuration file; this allows your Ceph cluster to be discovered. Make sure you have a mon_hosts line in /etc/ceph/ceph.conf that enumerates all Ceph monitors. Here is an example:
+```
+mon_host = 192.168.1.101,192.168.1.102,192.168.1.103
+```
 
-You will also need a client key ring file (/etc/ceph/ceph.client.keyring):<br>
-<pre><code>[client.admin]<br>
-        key = AQC2WFlTYPvVHhAAuk1jxZ4u86EkMdeUyn6LYA==<br>
-</code></pre>
+You will also need a client key ring file (/etc/ceph/ceph.client.keyring):
+```
+[client.admin]
+        key = AQC2WFlTYPvVHhAAuk1jxZ4u86EkMdeUyn6LYA==
+```
 
-Finally configure the /etc/ceph/rbdmap file (pool / image mappings):<br>
-<pre><code>rbd/disk01     id=client.admin,keyring=/etc/ceph/ceph.client.keyring<br>
-</code></pre>
+Finally configure the /etc/ceph/rbdmap file (pool / image mappings):
+```
+rbd/disk01     id=client.admin,keyring=/etc/ceph/ceph.client.keyring
+```
 
-Edit the /etc/rc.conf file and set "rc.rbdmap_enable" to "YES" and then start it:<br>
-<pre><code>/etc/rc.d/rc.rbdmap start<br>
-</code></pre>
+Edit the /etc/rc.conf file and set "rc.rbdmap_enable" to "YES" and then start it:
+```
+/etc/rc.d/rc.rbdmap start
+```
 
 If you get any error messages, check the kernel logs (<code>dmesg</code>). See this article if you have any "feature set mismatch" errors: <a href='http://cephnotes.ksperis.com/blog/2014/01/21/feature-set-mismatch-error-on-ceph-kernel-client/'>http://cephnotes.ksperis.com/blog/2014/01/21/feature-set-mismatch-error-on-ceph-kernel-client/</a>
+***
 
-<br>
+### File Systems & Virtual Disk Files ###
+After you have setup/configured your advanced back-end storage, it will still appear as a block device, just as described in the basic back-storage wiki document.
 
-<h3>File Systems & Virtual Disk Files</h3>
-After you have setup/configured your advanced back-end storage, it will still appear as a block device, just as described in the basic back-storage wiki document.<br>
-<br>
-With this logical block device, you can now create a file system on it and create virtual disk files, if desired. Follow the same steps as described in the <a href='31_Basic_Back_End_Storage_Setup.md'>31_Basic_Back_End_Storage_Setup</a> document for making file systems and adding virtual disk files, but with the advanced back-storage, you'll select your DRBD block device (eg, /dev/drbd0) or whatever advanced block device you configured.<br>
-<br>
-<br>
+With this logical block device, you can now create a file system on it and create virtual disk files, if desired. Follow the same steps as described in the <a href='31_Basic_Back_End_Storage_Setup.md'>31_Basic_Back_End_Storage_Setup</a> document for making file systems and adding virtual disk files, but with the advanced back-storage, you'll select your DRBD block device (eg, /dev/drbd0) or whatever advanced block device you configured.
+***
 
 ### DM Multipath ###
 TODO
+***
 
-<br>
-
-<h3>Next Steps</h3>
+### Next Steps ###
 You should now continue on to the <a href='41_Hosts_and_Initiators.md'>41_Hosts_and_Initiators</a> wiki page which will guide you through configuring SCST security groups.
