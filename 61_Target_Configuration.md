@@ -27,7 +27,7 @@ Emulex FCoE CNAs (SLI-4) are supported via a build-time option (using "--with-oc
 
 <strike>Chelsio FCoE CNAs are also supported using the "--with-uwire" option and requires the Chelsio Uwire driver package available from Chelsio's web site.</strike>
 
-All three of these driver types require no additional configuration on the ESOS side of things. They should appear as hardware target interfaces just like Fibre Channel and InfiniBand. You'll utilize the host/security groups for initiators like normal, and zone on your FCoE capable switches.<
+All three of these driver types require no additional configuration on the ESOS side of things. They should appear as hardware target interfaces just like Fibre Channel and InfiniBand. You'll utilize the host/security groups for initiators like normal, and zone on your FCoE capable switches.
 ***
 
 ### Software FCoE Targets (via DCB/DCBX capable NIC) ###
