@@ -45,7 +45,7 @@ common {
 }
 ```
 
-Here is the resource file (/etc/drbd.d/[r0](https://code.google.com/p/enterprise-storage-os/source/detail?r=0).res) used on each host:
+Here is the resource file (/etc/drbd.d/r0.res) used on each node:
 ```
 resource r0 {
         net {
@@ -87,248 +87,225 @@ drbdadm primary r0
 ```
 
 You should now have a dual-primary DRBD resource available as /dev/drbd0 on both nodes. You can use this block device node as an SCST device, or use an additional storage management/provisioning layer on top of the DRBD resource (LVM2, software RAID, etc.), or whatever other advanced storage configuration you might dream up.
+***
 
-<br>
+### Linux Software RAID (md) ###
+The `mdadm` tool is provided with ESOS to manage Linux software RAID (md) arrays. Since there are so many good guides, articles, and information on using mdadm available on the Internet, we won't even mention a specific link in this document; simply Google "mdadm howto" and you'll get a whole slew of them. We'll provide a couple basic examples below. Possible ESOS storage configuration ideas that make use of software RAID might include using RAID0 across two different hardware RAID controllers to possibly gain performance, or using software RAID1 across multiple hardware RAID controllers or SCSI disks to increase reliability.
 
-<h3>Linux Software RAID (md)</h3>
-The <code>mdadm</code> tool is provided with ESOS to manage Linux software RAID (md) arrays. Since there are so many good guides, articles, and information on using mdadm available on the Internet, we won't even mention a specific link in this document; simply Google "mdadm howto" and you'll get a whole slew of them. We'll provide a couple basic examples below. Possible ESOS storage configuration ideas that make use of software RAID might include using RAID0 across two different hardware RAID controllers to possibly gain performance, or using software RAID1 across multiple hardware RAID controllers or SCSI disks to increase reliability.<br>
-<br>
-Create a partition on each SCSI disk block device you'd like to use for software RAID ("Linux RAID Autodetect", type 'fd'). You can use either <code>fdisk</code> or <code>parted</code> to create partitions (both are included with ESOS).<br>
-<br>
-To create a RAID0 (striped) volume with a 64 KiB chunk size on two disks, run the following command:<br>
-<pre><code>mdadm --create /dev/md0 --chunk=64 --level=0 --raid-devices=2 /dev/sda1 /dev/sdb1<br>
-</code></pre>
+Create a partition on each SCSI disk block device you'd like to use for software RAID ("Linux RAID Autodetect", type 'fd'). You can use either `fdisk` or `parted` to create partitions (both are included with ESOS).
 
-To create a RAID1 (mirrored) volume with a 64 KiB chunk size on two disks, run the following command:<br>
-<pre><code>mdadm --create /dev/md0 --chunk=64 --level=1 --raid-devices=2 /dev/sda1 /dev/sdb1<br>
-</code></pre>
+To create a RAID0 (striped) volume with a 64 KiB chunk size on two disks, run the following command:
+`mdadm --create /dev/md0 --chunk=64 --level=0 --raid-devices=2 /dev/sda1 /dev/sdb1`
 
-You can now use these new software RAID block devices as backing for a file system, or directly as a vdisk_blockio SCST device, or in conjunction with another storage management layer (eg, LVM2). The possibilities are limitless!<br>
-<br>
-<br>
+To create a RAID1 (mirrored) volume with a 64 KiB chunk size on two disks, run the following command:
+`mdadm --create /dev/md0 --chunk=64 --level=1 --raid-devices=2 /dev/sda1 /dev/sdb1`
 
-<h3>Logical Volume Manager (LVM2)</h3>
-The Logical Volume Manager in Linux is a time-tested, stable piece of software. Its used by default on installs in big-name Linux distributions and has proven its usefulness. In ESOS, LVM a very helpful layer when use between the back-end storage devices, and SCST targets. It allows one to partition and manage back-storage easily, and includes advanced features like snapshots. There is lots of great information on using LVM2 on the web, so we definitely won't try to cover everything here. We'll provide a few brief examples below.<br>
-<br>
-The clvmd daemon is also included with ESOS. This service is utilized when using LVM2 in a cluster; it prevents concurrent metadata updates from different nodes on shared storage (eg, using DRBD). The clvmd service is disabled by default. The clvmd daemon uses DLM for locking and requires a working Corosync cluster. To enable clvmd and dlm_controld, edit /etc/rc.conf, then change the value for <code>rc.dlm_enable</code> and <code>rc.clvmd_enable</code> to 'YES'. After you are sure Corosync is running and you have quorum (check it with: <code>corosync-cfgtool -s</code>) start the services:<br>
-<br>
-<pre><code>/etc/rc.d/rc.dlm start<br>
-/etc/rc.d/rc.clvmd start<br>
-</code></pre>
+You can now use these new software RAID block devices as backing for a file system, or directly as a vdisk_blockio SCST device, or in conjunction with another storage management layer (eg, LVM2). The possibilities are limitless!
+***
 
-To create a physical volume (PV) for LVM using an entire SCSI disk (/dev/sdc):<br>
-<pre><code>pvcreate -v /dev/sdc<br>
-</code></pre>
+### Logical Volume Manager (LVM2) ###
+The Logical Volume Manager in Linux is a time-tested, stable piece of software. Its used by default on installs in big-name Linux distributions and has proven its usefulness. In ESOS, LVM a very helpful layer when use between the back-end storage devices, and SCST targets. It allows one to partition and manage back-storage easily, and includes advanced features like snapshots. There is lots of great information on using LVM2 on the web, so we definitely won't try to cover everything here. We'll provide a few brief examples below.
 
-Next you can create a volume group (VG) for LVM using the PV we created above:<br>
-<pre><code>vgcreate -v big_space_1 /dev/sdc<br>
-</code></pre>
+The clvmd daemon is also included with ESOS. This service is utilized when using LVM2 in a cluster; it prevents concurrent metadata updates from different nodes on shared storage (eg, using DRBD). The clvmd service is disabled by default. The clvmd daemon uses DLM for locking and requires a working Corosync cluster. To enable clvmd and dlm_controld, edit /etc/rc.conf, then change the value for 'rc.dlm_enable' and 'rc.clvmd_enable' to 'YES'. After you are sure Corosync is running and you have quorum (check it with: `corosync-cfgtool -s`) start the services:
 
-Now we can create a 500 GB logical volume (LV) called "small_vmfs_1" that can be used with SCST:<br>
-<pre><code>lvcreate -v -L 500G -n small_vmfs_1 big_space_1<br>
-</code></pre>
+```
+/etc/rc.d/rc.dlm start
+/etc/rc.d/rc.clvmd start
+```
 
-These were a couple very basic examples that should show you how to get started with LVM2; this software is very powerful and flexible and can be used in a number of different ways. Read up on the LVM2 documentation (and man pages)!<br>
-<br>
-<br>
+To create a physical volume (PV) for LVM using an entire SCSI disk (/dev/sdc):
+`pvcreate -v /dev/sdc`>
 
-<h3>Local RAID Controller: LSI MegaRAID (CLI)</h3>
-The LSI Logic "MegaCLI" utility is an install option with ESOS (during the installation script). The utility allows you to create/delete/modify volumes (logical drives) on your MegaRAID controller. Below are a few examples of using the MegaCLI tool (MegaCli64 for us). A nice handy cheat sheet is located <a href='http://tools.rapidsoft.de/perc/perc-cheat-sheet.html'>here</a>. Or for a very in-depth document, consult the user guide available on LSI Logic's web site.<br>
-<br>
-Get adapter information for the first MegaRAID adapter (0):<br>
-<pre><code>MegaCli64 -AdpAllInfo -a0<br>
-</code></pre>
+Next you can create a volume group (VG) for LVM using the PV we created above:
+`vgcreate -v big_space_1 /dev/sdc`
 
-A list of all the adapter's physical drives:<br>
-<pre><code>MegaCli64 -PDList -a0<br>
-</code></pre>
+Now we can create a 500 GB logical volume (LV) called "small_vmfs_1" that can be used with SCST:
+`lvcreate -v -L 500G -n small_vmfs_1 big_space_1`
 
-All of the logical drives for the adapter:<br>
-<pre><code>MegaCli64 -LDInfo -Lall -a0<br>
-</code></pre>
+These were a couple very basic examples that should show you how to get started with LVM2; this software is very powerful and flexible and can be used in a number of different ways. Read up on the LVM2 documentation (and man pages)!
+***
 
-Delete logical drive 0:<br>
-<pre><code>MegaCli64 -CfgLdDel -L0 -a0<br>
-</code></pre>
+### Local RAID Controller: LSI MegaRAID (CLI) ###
+The LSI Logic "MegaCLI" utility is an install option with ESOS (during the installation script). The utility allows you to create/delete/modify volumes (logical drives) on your MegaRAID controller. Below are a few examples of using the MegaCLI tool (MegaCli64 for us). A nice handy cheat sheet is located <a href='http://tools.rapidsoft.de/perc/perc-cheat-sheet.html'>here</a>. Or for a very in-depth document, consult the user guide available on LSI Logic's web site.
 
-Create a new RAID5 logical drive, with three physical disks, adaptive read-ahead (ADRA) and write cache enabled (WB):<br>
-<pre><code>MegaCli64 -CfgLDAdd -R5[8:0,8:1,8:2] WB ADRA -a0<br>
-</code></pre>
+Get adapter information for the first MegaRAID adapter (0):
+`MegaCli64 -AdpAllInfo -a0`
 
-Create a new RAID0 logical drive, with two physical disks, no read-ahead (NORA) and write cache disabled (WT):<br>
-<pre><code>MegaCli64 -CfgLDAdd -R0[8:0,8:1] WT NORA -a0<br>
-</code></pre>
+A list of all the adapter's physical drives:
+`MegaCli64 -PDList -a0`
 
-After you have created your new volume(s) you will need to find and record the SCSI device node (eg, /dev/sdz). You can easily find this using <code>lsscsi</code> or checking <code>dmesg</code>.<br>
-<br>
-<br>
+All of the logical drives for the adapter:
+`MegaCli64 -LDInfo -Lall -a0`
 
-<h3>Local RAID Controller: Adaptec AACRAID (CLI)</h3>
-The arcconf utility is also an install option with ESOS for configuring Adaptec RAID controllers from inside the OS. This tool should work with most/all Adaptec SATA/SAS RAID controllers.<br>
-<br>
-See all controller/drive/volume information for controller # 1:<br>
-<pre><code>arcconf GETCONFIG 1<br>
-</code></pre>
+Delete logical drive 0:
+`MegaCli64 -CfgLdDel -L0 -a0`
 
-Delete logical device (volume) 1 on controller 1:<br>
-<pre><code>arcconf DELETE 1 LOGICALDRIVE 1<br>
-</code></pre>
+Create a new RAID5 logical drive, with three physical disks, adaptive read-ahead (ADRA) and write cache enabled (WB):
+`MegaCli64 -CfgLDAdd -R5[8:0,8:1,8:2] WB ADRA -a0`
 
-Make a new RAID5 volume on controller 1 using three disks (channel 0, device numbers 2, 3, 4) with read cache enabled and write cache enabled:<br>
-<pre><code>arcconf CREATE 1 LOGICALDRIVE Rcache RON Wcache WB MAX 5 0 2 0 3 0 4<br>
-</code></pre>
+Create a new RAID0 logical drive, with two physical disks, no read-ahead (NORA) and write cache disabled (WT):
+`MegaCli64 -CfgLDAdd -R0[8:0,8:1] WT NORA -a0`
 
-Make a new RAID0 volume on controller 1 using two disks (channel 0, device numbers 2, 3) with read cache disabled and write cache disabled:<br>
-<pre><code>arcconf CREATE 1 LOGICALDRIVE Rcache ROFF Wcache WT MAX 0 0 2 0 3<br>
-</code></pre>
+After you have created your new volume(s) you will need to find and record the SCSI device node (eg, /dev/sdz). You can easily find this using `lsscsi` or checking `dmesg`.
+***
 
-Once you've created a new volume on your Adaptec RAID controller, grab the SCSI device node (<code>lsscsi</code> works well) and continue with one of the target configuration sections below.<br>
-<br>
-<br>
+### Local RAID Controller: Adaptec AACRAID (CLI) ###
+The arcconf utility is also an install option with ESOS for configuring Adaptec RAID controllers from inside the OS. This tool should work with most/all Adaptec SATA/SAS RAID controllers.
 
-<h3>Local RAID Controller: Other</h3>
-Other RAID controllers are supported, however, not all of them necessarily have a CLI tool for configuring volumes, adapter settings, etc. from inside of ESOS. See the <a href='03_Supported_Hardware.md'>03_Supported_Hardware</a> wiki page for a current list of supported controllers and possible corresponding CLI utilities.<br>
-<br>
-You can still use these other controllers with ESOS, you will just need to configure your volumes / logical drives "outside" of ESOS -- via the BIOS. Or seek the documentation for using the CLI tools on your own.<br>
-<br>
-If you find that your favorite "enterprise class" RAID controller is not supported by ESOS, please let us know on the esos-users Google Group. It would also be helpful to know if there are any CLI management tools that can be used to configure these controllers from inside the OS.<br>
-<br>
-<br>
+See all controller/drive/volume information for controller # 1:
+`arcconf GETCONFIG 1`
 
-<h3>Virtual Tape Library (VTL)</h3>
-ESOS includes the mhVTL software (virtual tape library); this, combined with data de-duplication makes an excellent traditional tape library (eg, DLT, LTO, etc.) replacement. You can use this virtual tape library on your Storage Area Network (SAN -> Fibre Channel, iSCSI, etc.). The mhVTL service is disabled by default -- to enable it, simply edit the /etc/rc.conf file and set <code>rc.mhvtl_enable</code> to "YES".<br>
-<br>
-The data storage location (mount point in the file system) is hard coded in the software (/mnt/mhvtl). You'll need to create a new back-end storage device and file system then mount it on <code>/mnt/mhvtl</code> and update the fstab file.<br>
-<br>
-If you are going to use lessfs for de-duplication as the mhVTL storage backing, you will want to use a separate persistent storage device (RAID volume) for the lessfs configuration data and database. You will then use the <code>/mnt/mhvtl</code> location for a separate underlying back-end storage file system, and then use the same location as the lessfs mount point. The key point here is that you need two separate persistent file systems for this setup with lessfs and mhVTL: One for the lessfs data, and one the mhVTL data.<br>
-<br>
-We'll present a very basic mhVTL configuration on this page. See the mhVTL <a href='https://sites.google.com/site/linuxvtl2/'>page</a> for additional setup/configuration information.<br>
-<br>
-First, create the /etc/mhvtl/device.conf file:<br>
-<pre><code>VERSION: 3<br>
-<br>
-Library: 10 CHANNEL: 0 TARGET: 1 LUN: 0<br>
- Vendor identification: SPECTRA<br>
- Product identification: PYTHON<br>
- Product revision level: 5500<br>
- Unit serial number: XYZZY_10<br>
- NAA: 10:22:33:44:ab:cd:ef:00<br>
-<br>
-Drive: 11 CHANNEL: 0 TARGET: 1 LUN: 1<br>
- Library ID: 10 Slot: 1<br>
- Vendor identification: QUANTUM<br>
- Product identification: SDLT600<br>
- Product revision level: 5500<br>
- Unit serial number: XYZZY_11<br>
- NAA: 10:22:33:44:ab:cd:ef:01<br>
- VPD: b0 04 00 02 01 00<br>
-<br>
-Drive: 12 CHANNEL: 0 TARGET: 1 LUN: 2<br>
- Library ID: 10 Slot: 2<br>
- Vendor identification: QUANTUM<br>
- Product identification: SDLT600<br>
- Product revision level: 5500<br>
- Unit serial number: XYZZY_12<br>
- NAA: 10:22:33:44:ab:cd:ef:02<br>
- VPD: b0 04 00 02 01 00<br>
-</code></pre>
+Delete logical device (volume) 1 on controller 1:
+`arcconf DELETE 1 LOGICALDRIVE 1`
 
-Next, create the /etc/mhvtl/library_contents.10 file:<br>
-<pre><code>VERSION: 2<br>
-<br>
-Drive 1:<br>
-Drive 2:<br>
-<br>
-Picker 1:<br>
-<br>
-MAP 1:<br>
-MAP 2:<br>
-MAP 3:<br>
-MAP 4:<br>
-<br>
-Slot 01: L10001S3<br>
-Slot 02: L10002S3<br>
-Slot 03: L10003S3<br>
-Slot 04: L10004S3<br>
-Slot 05: L10005S3<br>
-Slot 06: L10006S3<br>
-Slot 07: L10007S3<br>
-Slot 08: L10008S3<br>
-Slot 09: L10009S3<br>
-Slot 10: L10010S3<br>
-</code></pre>
+Make a new RAID5 volume on controller 1 using three disks (channel 0, device numbers 2, 3, 4) with read cache enabled and write cache enabled:
+`arcconf CREATE 1 LOGICALDRIVE Rcache RON Wcache WB MAX 5 0 2 0 3 0 4`
 
-You can now start the mhVTL service in a ESOS shell:<br>
-<pre><code>/etc/rc.d/rc.mhvtl start<br>
-</code></pre>
+Make a new RAID0 volume on controller 1 using two disks (channel 0, device numbers 2, 3) with read cache disabled and write cache disabled:
+`arcconf CREATE 1 LOGICALDRIVE Rcache ROFF Wcache WT MAX 0 0 2 0 3`
 
-You should now have a mhVTL virtual tape library running on your ESOS storage server! You can check that the robot/drives are available with the <code>lsscsi -g</code> command. After the VTL is configured, you'll use the <a href='51_Device_Configuration.md'>51_Device_Configuration</a> wiki page to create the corresponding SCST devices.<br>
-<br>
-<br>
+Once you've created a new volume on your Adaptec RAID controller, grab the SCSI device node (`lsscsi` works well) and continue with one of the target configuration sections below.
+***
 
-<h3>Inline Data De-duplication</h3>
-De-duplication in ESOS is handled by lessfs, a virtual file system for FUSE. The lessfs file system is mounted on top of a "normal" (eg, ext3, xfs, etc.) and provides compression and encryption. You can then use this lessfs file system as your back-end storage for mhVTL or SCST FILEIO devices, seamlessly providing de-duplication.<br>
-<br>
-A separate, unique lessfs configuration file is needed for each lessfs file system. One configuration file can not handle multiple lessfs instances. A database (local files, Berkeley DB) is used for each lessfs file system, which is configured using the lessfs configuration file.<br>
-<br>
-The location for the lessfs database files and configuration file needs to be a persistent attached storage device on ESOS (eg, logical drive on local RAID controller). <b>Do not use any locations on the esos_root file system (/) for storing lessfs configuration files, or databases!</b>
+### Local RAID Controller: Other ###
+Other RAID controllers are supported, however, not all of them necessarily have a CLI tool for configuring volumes, adapter settings, etc. from inside of ESOS. See the <a href='03_Supported_Hardware.md'>03_Supported_Hardware</a> wiki page for a current list of supported controllers and possible corresponding CLI utilities.
 
-A typical setup for lessfs looks like this:<br>
-<ul><li>Create a new back-end storage file system using the TUI. Example mount point: /mnt/vdisks/test_fs_1<br>
-</li><li>You would then create your lessfs configuration file here: /mnt/vdisks/test_fs_1/lessfs.cfg<br>
-</li><li>Create these three directories: /mnt/vdisks/test_fs_1/mta /mnt/vdisks/test_fs_1/dta /mnt/vdisks/test_fs_1/data</li></ul>
+You can still use these other controllers with ESOS, you will just need to configure your volumes / logical drives "outside" of ESOS -- via the BIOS. Or seek the documentation for using the CLI tools on your own.
 
-Here is an example lessfs configuration file (/mnt/vdisks/test_fs_1/lessfs.cfg):<br>
-<pre><code>DEBUG=5<br>
-HASHNAME=MHASH_TIGER192<br>
-HASHLEN=24<br>
-BLOCKDATA_IO_TYPE=file_io<br>
-BLOCKDATA_PATH=/mnt/vdisks/test_fs_1/dta/blockdata.dta<br>
-META_PATH=/mnt/vdisks/test_fs_1/mta<br>
-META_BS=1048576<br>
-CACHESIZE=512<br>
-COMMIT_INTERVAL=10<br>
-LISTEN_IP=127.0.0.1<br>
-LISTEN_PORT=100<br>
-MAX_THREADS=16<br>
-DYNAMIC_DEFRAGMENTATION=on<br>
-COREDUMPSIZE=2560000000<br>
-SYNC_RELAX=0<br>
-BACKGROUND_DELETE=on<br>
-ENCRYPT_DATA=off<br>
-ENCRYPT_META=off<br>
-ENABLE_TRANSACTIONS=on<br>
-BLKSIZE=131072<br>
-COMPRESSION=snappy<br>
-</code></pre>
+If you find that your favorite "enterprise class" RAID controller is not supported by ESOS, please let us know on the esos-users Google Group. It would also be helpful to know if there are any CLI management tools that can be used to configure these controllers from inside the OS.
+***
 
-Create the new lessfs file system:<br>
-<pre><code>mklessfs -f -c /mnt/vdisks/test_fs_1/lessfs.cfg<br>
-</code></pre>
+### Virtual Tape Library (VTL) ###
+ESOS includes the mhVTL software (virtual tape library); this, combined with data de-duplication makes an excellent traditional tape library (eg, DLT, LTO, etc.) replacement. You can use this virtual tape library on your Storage Area Network (SAN -> Fibre Channel, iSCSI, etc.). The mhVTL service is disabled by default -- to enable it, simply edit the /etc/rc.conf file and set 'rc.mhvtl_enable' to "YES".
 
-Now add this line to your /etc/fstab file; be sure this line is <i>after</i> your normal, back-end file system that lessfs sits on top of:<br>
-<pre><code>lessfs#/mnt/vdisks/test_fs_1/lessfs.cfg /mnt/vdisks/test_fs_1/data fuse defaults 0 0<br>
-</code></pre>
+The data storage location (mount point in the file system) is hard coded in the software (/mnt/mhvtl). You'll need to create a new back-end storage device and file system then mount it on `mnt/mhvtl` and update the fstab file.
 
-You can now mount your lessfs file system:<br>
-<pre><code>mount /mnt/vdisks/test_fs_1/data<br>
-</code></pre>
+If you are going to use lessfs for de-duplication as the mhVTL storage backing, you will want to use a separate persistent storage device (RAID volume) for the lessfs configuration data and database. You will then use the `/mnt/mhvtl` location for a separate underlying back-end storage file system, and then use the same location as the lessfs mount point. The key point here is that you need two separate persistent file systems for this setup with lessfs and mhVTL: One for the lessfs data, and one the mhVTL data.
 
-You now have a file system that supports inline data de-duplication and can be used for virtual disk files (vdisk_fileio). If you are going to use lessfs in conjunction with mhVTL, you should use a separate storage device for the lessfs configuration and metadata (database files) since the VTL path is static. See the <a href='http://www.lessfs.com/wordpress/'>lessfs</a> web site for additional documentation and an explanation of the configuration parameters.<br>
-<br>
-<br>
+We'll present a very basic mhVTL configuration on this page. See the mhVTL <a href='https://sites.google.com/site/linuxvtl2/'>page</a> for additional setup/configuration information.
 
-<h3>Block Layer Caching</h3>
-Several different block level (layer) caching solutions exist in ESOS. These software options allow you to use some type of fast storage (eg, an SSD) as a caching device to improve the performance of some other lower-end (probably large) storage. These would be similar or an alternative to controller-side (hardware) caching options like MegaRAID CacheCade or Adaptec maxCache. At the time of writing this, Enterprise Storage OS includes the following options:<br>
-<ul><li>bcache <a href='http://bcache.evilpiepirate.org/'>http://bcache.evilpiepirate.org/</a>
-</li><li>dm-cache <a href='http://visa.cs.fiu.edu/tiki/dm-cache'>http://visa.cs.fiu.edu/tiki/dm-cache</a>
-</li><li>EnhanceIO <a href='https://github.com/stec-inc/EnhanceIO'>https://github.com/stec-inc/EnhanceIO</a>
-</li><li>lvmcache <a href='https://sourceware.org/lvm2/'>https://sourceware.org/lvm2/</a></li></ul>
+First, create the /etc/mhvtl/device.conf file:
+```
+VERSION: 3
 
-We'll attempt to give a brief setup example for each of these; please consult the project web sites above for additional information.<br>
-<br>
-<h4>bcache</h4>
-For bcache, you'll first need to identify a caching device (like an SSD drive, or array of SSDs) and a backing device (a slow hard drive, or RAID array of spinning disks). The steps go something like this:<br>
+Library: 10 CHANNEL: 0 TARGET: 1 LUN: 0
+ Vendor identification: SPECTRA
+ Product identification: PYTHON
+ Product revision level: 5500
+ Unit serial number: XYZZY_10
+ NAA: 10:22:33:44:ab:cd:ef:00
+
+Drive: 11 CHANNEL: 0 TARGET: 1 LUN: 1
+ Library ID: 10 Slot: 1
+ Vendor identification: QUANTUM
+ Product identification: SDLT600
+ Product revision level: 5500
+ Unit serial number: XYZZY_11
+ NAA: 10:22:33:44:ab:cd:ef:01
+ VPD: b0 04 00 02 01 00
+
+Drive: 12 CHANNEL: 0 TARGET: 1 LUN: 2
+ Library ID: 10 Slot: 2
+ Vendor identification: QUANTUM
+ Product identification: SDLT600
+ Product revision level: 5500
+ Unit serial number: XYZZY_12
+ NAA: 10:22:33:44:ab:cd:ef:02
+ VPD: b0 04 00 02 01 00
+```
+
+Next, create the /etc/mhvtl/library_contents.10 file:
+```
+VERSION: 2
+
+Drive 1:
+Drive 2:
+
+Picker 1:
+
+MAP 1:
+MAP 2:
+MAP 3:
+MAP 4:
+
+Slot 01: L10001S3
+Slot 02: L10002S3
+Slot 03: L10003S3
+Slot 04: L10004S3
+Slot 05: L10005S3
+Slot 06: L10006S3
+Slot 07: L10007S3
+Slot 08: L10008S3
+Slot 09: L10009S3
+Slot 10: L10010S3
+```
+
+You can now start the mhVTL service in a ESOS shell:
+`/etc/rc.d/rc.mhvtl start`
+
+You should now have a mhVTL virtual tape library running on your ESOS storage server! You can check that the robot/drives are available with the `lsscsi -g` command. After the VTL is configured, you'll use the <a href='51_Device_Configuration.md'>51_Device_Configuration</a> wiki page to create the corresponding SCST devices.
+***
+
+### Inline Data De-duplication ###
+De-duplication in ESOS is handled by lessfs, a virtual file system for FUSE. The lessfs file system is mounted on top of a "normal" (eg, ext3, xfs, etc.) and provides compression and encryption. You can then use this lessfs file system as your back-end storage for mhVTL or SCST FILEIO devices, seamlessly providing de-duplication.
+
+A separate, unique lessfs configuration file is needed for each lessfs file system. One configuration file can not handle multiple lessfs instances. A database (local files, Berkeley DB) is used for each lessfs file system, which is configured using the lessfs configuration file.
+
+The location for the lessfs database files and configuration file needs to be a persistent attached storage device on ESOS (eg, logical drive on local RAID controller). **Do not use any locations on the esos_root file system (/) for storing lessfs configuration files, or databases!**
+
+A typical setup for lessfs looks like this:
+* Create a new back-end storage file system using the TUI. Example mount point: /mnt/vdisks/test_fs_1
+* You would then create your lessfs configuration file here: /mnt/vdisks/test_fs_1/lessfs.cfg
+* Create these three directories: /mnt/vdisks/test_fs_1/mta /mnt/vdisks/test_fs_1/dta /mnt/vdisks/test_fs_1/data
+
+Here is an example lessfs configuration file (/mnt/vdisks/test_fs_1/lessfs.cfg):
+```
+DEBUG=5
+HASHNAME=MHASH_TIGER192
+HASHLEN=24
+BLOCKDATA_IO_TYPE=file_io
+BLOCKDATA_PATH=/mnt/vdisks/test_fs_1/dta/blockdata.dta
+META_PATH=/mnt/vdisks/test_fs_1/mta
+META_BS=1048576
+CACHESIZE=512
+COMMIT_INTERVAL=10
+LISTEN_IP=127.0.0.1
+LISTEN_PORT=100
+MAX_THREADS=16
+DYNAMIC_DEFRAGMENTATION=on
+COREDUMPSIZE=2560000000
+SYNC_RELAX=0
+BACKGROUND_DELETE=on
+ENCRYPT_DATA=off
+ENCRYPT_META=off
+ENABLE_TRANSACTIONS=on
+BLKSIZE=131072
+COMPRESSION=snappy
+```
+
+Create the new lessfs file system:
+`mklessfs -f -c /mnt/vdisks/test_fs_1/lessfs.cfg`
+
+Now add this line to your /etc/fstab file; be sure this line is <i>after</i> your normal, back-end file system that lessfs sits on top of:
+`lessfs#/mnt/vdisks/test_fs_1/lessfs.cfg /mnt/vdisks/test_fs_1/data fuse defaults 0 0`
+
+You can now mount your lessfs file system:
+`mount /mnt/vdisks/test_fs_1/data`
+
+You now have a file system that supports inline data de-duplication and can be used for virtual disk files (vdisk_fileio). If you are going to use lessfs in conjunction with mhVTL, you should use a separate storage device for the lessfs configuration and metadata (database files) since the VTL path is static. See the <a href='http://www.lessfs.com/wordpress/'>lessfs</a> web site for additional documentation and an explanation of the configuration parameters.
+***
+
+### Block Layer Caching ###
+Several different block level (layer) caching solutions exist in ESOS. These software options allow you to use some type of fast storage (eg, an SSD) as a caching device to improve the performance of some other lower-end (probably large) storage. These would be similar or an alternative to controller-side (hardware) caching options like MegaRAID CacheCade or Adaptec maxCache. At the time of writing this, Enterprise Storage OS includes the following options:
+* bcache <a href='http://bcache.evilpiepirate.org/'>http://bcache.evilpiepirate.org/</a>
+* dm-cache <a href='http://visa.cs.fiu.edu/tiki/dm-cache'>http://visa.cs.fiu.edu/tiki/dm-cache</a>
+* EnhanceIO <a href='https://github.com/stec-inc/EnhanceIO'>https://github.com/stec-inc/EnhanceIO</a>
+* lvmcache <a href='https://sourceware.org/lvm2/'>https://sourceware.org/lvm2/</a>
+
+We'll attempt to give a brief setup example for each of these; please consult the project web sites above for additional information.
+
+#### bcache ####
+For bcache, you'll first need to identify a caching device (like an SSD drive, or array of SSDs) and a backing device (a slow hard drive, or RAID array of spinning disks). The steps go something like this:
 <ol><li>Create and register the caching device.<br>
 </li><li>Create and register the backing device.<br>
 </li><li>Attach the caching device to the backing device.<br>
