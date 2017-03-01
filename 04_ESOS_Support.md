@@ -15,7 +15,7 @@ Another important feature of ESOS is that there are two different kernels. You'l
 
 The "Production" kernel/mode is what you will typically run in -- its using a kernel with minimal debugging options set and SCST setup for performance.
 
-The "Debug" kernel/mode should be used when you are having problems or issues that you are unable to resolve/diagnose using the normal "Production" kernel. The "Debug" ESOS kernel has a few extra kernel debugging options set and the SCST modules are set for full debugging. When using debug mode, you will have a `trace_level` file in the root of SCST sysfs (/sys/kernel/scst\_tgt/trace\_level). Examine this file for instructions on how to set the trace/log level for SCST. _Some SCST trace settings can produce massive log files; be sure to keep an eye on the root tmpfs file system disk space._
+The "Debug" kernel/mode should be used when you are having problems or issues that you are unable to resolve/diagnose using the normal "Production" kernel. The "Debug" ESOS kernel has a few extra kernel debugging options set and the SCST modules are set for full debugging. When using debug mode, you will have a 'trace_level' file in the root of SCST sysfs (/sys/kernel/scst\_tgt/trace\_level). Examine this file for instructions on how to set the trace/log level for SCST. _Some SCST trace settings can produce massive log files; be sure to keep an eye on the root tmpfs file system disk space._
 
 The advantage is you can easily reboot and switch to debugging mode if you are having problems without re-configuring anything. All of the target/device/storage/system/etc. configuration is exactly the same as the production mode.
 
