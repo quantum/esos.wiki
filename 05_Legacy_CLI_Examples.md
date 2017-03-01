@@ -62,17 +62,16 @@ scstadmin -set_dev_attr test_disk_1 -attributes threads_pool_type=per_initiator,
 ```
 
 Before creating the iSCSI target(s) in SCST, you will need to come up with a iSCSI Qualified Name (IQN) for each target on your ESOS storage server. <a href='http://tools.ietf.org/html/rfc3721#section-1.1'>RFC 3721</a> contains more information and examples on IQN, but briefly it goes like this (example taken from Wikipedia):
-
-<pre><code>                 Naming     Optional String Defined By<br>
-    Type  Date   Authority  "example.com" Naming Authority<br>
-    +--++------++---------++-----------------------------+<br>
-    |  ||      ||         ||                             |<br>
-<br>
-    iqn.2001-04.com.example:storage:diskarrays-sn-a8675309<br>
-    iqn.2001-04.com.example<br>
-    iqn.2001-04.com.example:storage.tape1.sys1.xyz<br>
-    iqn.2001-04.com.example:storage.disk2.sys1.xyz<br>
-</code></pre>
+```
+                 Naming     Optional String Defined By
+    Type  Date   Authority  "example.com" Naming Authority
+    +--++------++---------++-----------------------------+
+    |  ||      ||         ||                             |
+    iqn.2001-04.com.example:storage:diskarrays-sn-a8675309
+    iqn.2001-04.com.example
+    iqn.2001-04.com.example:storage.tape1.sys1.xyz
+    iqn.2001-04.com.example:storage.disk2.sys1.xyz
+```
 
 * 'Type' is always the string "iqn"
 * 'Date' is the date that the naming authority took ownership of the domain in "yyyy-mm" format
