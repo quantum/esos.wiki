@@ -4,6 +4,7 @@ Below are several articles (blog posts, forum posts, etc.) that have been writte
 * [Building & Using a Highly Available ESOS Disk Array](http://marcitland.blogspot.com/2013/04/building-using-highly-available-esos.html)
 * [Open Storage: Dual-Controller OSS Disk Array](http://marcitland.blogspot.com/2014/07/open-storage-dual-controller-oss-disk.html)
 * [Linux as an Open Storage Server](http://www.ha-guru.com/linux_open_storage_serve/)
+
 ***
 
 ### Who's Using ESOS ###
