@@ -5,7 +5,7 @@ After some time passed and our comfort level with ESOS/SCST grew, we realized th
 ***
 
 ### Included Projects ###
-ESOS uses the software projects listed below; you can check one of the CHECKSUM files in the source tree for  an up-to-date list, and the specific versions (varies by release) of each package.
+ESOS uses the software projects listed below; you can check one of the CHECKSUM files in the source tree for an up-to-date list, and the specific versions (varies by release) of each package.
 * Linux kernel
 * SCST
 * BusyBox
@@ -79,13 +79,61 @@ ESOS uses the software projects listed below; you can check one of the CHECKSUM 
 * ipmitool
 * less
 * fio
+* mtx
+* mt-st
+* nagios-plugins
+* libedit
+* libmcrypt
+* nsca
+* btrfs-progs
+* attr
+* acl
+* htop
+* dmidecode
+* xmlrpc-c
+* stunnel
+* sudo
+* rsync
+* eudev
+* gperf
+* multipath-tools
+* archivemount
+* libarchive
+* mcelog
+* edac-utils
+* sysfsutils
+* sqlite-autoconf
+* iperf2
+* iperf3
+* libpcap
+* iftop
+* nmon
+* munin-c
+* open-iscsi
+* open-isns
+* coreutils
+* open-vm-tools
+* libdnet
+* libffi
+* ptyprocess
+* requests
+* openwsman
+* swig
+* userspace-rcu
+* docutils
+* tzdata
+* nvme-cli
+* freetype
 
 Several other proprietary pieces are options that can be downloaded and included at install time:
-* MegaCli64 (for LSI Logic MegaRAID controllers)
-* arcconf (for Adaptec AACRAID controllers)
+* storcli64 (for Broadcom/Avago/LSI MegaRAID controllers)
+* perccli64 (For Dell PERC RAID controllers)
+* arcconf (for Microsemi/Adaptec AACRAID controllers)
 * hpacucli (for HP Smart Array controllers)
+* hpssacli (for HP Gen8+ Smart Array controllers)
 * cli64 (for Areca RAID controllers)
 * tw_cli.x86_64 (for 3ware SATA/SAS RAID controllers)
+* MegaCli64 (supports MegaRAID controllers for special use, deprecated in the TUI)
 
 ***
 
