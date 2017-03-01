@@ -1,5 +1,5 @@
 ### Contributing to the ESOS Project ###
-TODO
+Please read through the information below on what's currently needed in the ESOS project. ESOS uses a text-based user interface (TUI), which utilizes the CDK widget library and ncurses and is written in C. ESOS is itself a specialized Linux distribution, so help is always needed updating packages and adding utilities. Please email the esos-users Google Group if you're interested in contributing to the ESOS project via development efforts.
 ***
 
 ### What's Needed ###
@@ -13,4 +13,3 @@ Here is a wish-list of improvements that need/should be done, or potential issue
 * ~~We need a Windows installer (package) for ESOS; that is, we should have another install package download for Windows operating systems (1 for Linux, 1 for Windows). This should be relatively straight forward as ESOS is really just a disk image that we're writing to a USB flash drive.... but, the install script also adds in the proprietary RAID CLI tools (MegaCLI, etc.) so we'd need to extract tarballs, RPM archives, etc. in Windows. For the implementation I envision a install.vbs (VBScript) with the same flow as install.sh; we could put GPL'd binary tools for extracting tars, zips, RPM files, etc. into SVN and then the pkg_dist recipe will create a second distribution file for Windows that includes the VBScript installer, image, and binary tools.~~
 * ESOS needs a web interface for storage provisioning functions. The TUI works, but is very limited, and likely deters many users from ESOS. The web application framework should be high quality, and light-weight. The TUI will continue to exist for system management tasks (eg, adding users, network configuration, etc.) and the web interface should only handle storage provisioning functions. We can also put a dialog in the TUI for enabling/disabling the web UI as not all users may wish to have it enabled.
 * ESOS configuration file management: Currently we have no process for upgrading the ESOS configuration cleanly. An idea (no details worked through yet) would be to somehow use Git to manage the configuration in /etc and /var/lib like a Git repo under each directory. Then make the default ESOS configuration a patch, and then merge it on boot. Just an idea, but we need something.
-
