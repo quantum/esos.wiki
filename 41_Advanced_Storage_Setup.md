@@ -419,21 +419,6 @@ Use this block device as you would normally when creating SCST devices. Add the 
 ```
 /dev/md0:/dev/md1
 ```
-
-Special thanks to Riccardo Bicelli for creating a BTIER resource agent (RA) for use with Pacemaker. This RA is included in ESOS; here is his original post for the BTIER RA: <a href='http://think-brick.blogspot.it/2014/09/btier-resource-agents-for-pacemaker.html'>http://think-brick.blogspot.it/2014/09/btier-resource-agents-for-pacemaker.html</a>
-
-Example usage in ESOS:
-```
-crm
-cib new btier
-configure primitive p_btier ocf:esos:btier \
-params tier_devices="/dev/sda:/dev/sdb" \
-device_name="mybtierdev01"
-op monitor interval="10s"
-configure show
-cib commit btier
-quit
-```
 ***
 
 ### Ceph RBD Mapping ###
