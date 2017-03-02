@@ -60,7 +60,9 @@ git checkout 0.1.x
 ```
 
 Generate the configure script:  
-`autoconf`
+```
+autoconf
+```
 
 After you have generated the configure script above, you then need to run the configure script. There are several build-time options for ESOS (check with --help):  
 ```
