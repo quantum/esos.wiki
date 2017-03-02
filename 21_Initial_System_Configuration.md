@@ -26,16 +26,16 @@ Setting a NTP server is the easiest way to keep your ESOS system time up to date
 The ESOS text-based user interface (TUI) should be useful in any basic system setup, or storage provisioning functions depending on your hardware (RAID controller). Use the CLI (shell) for advanced configurations.
 
 When at the main menu (no dialogs or other widgets active) you can use the main menu hot keys to activate the main menu widget. These are first letter of each main menu option at the top of the screen:
-**S** -> System
-**A** -> Hardware RAID
-**O** -> Software RAID
-**L** -> LVM
-**F** -> File Systems
-**H** -> Hosts
-**D** -> Devices
-**T** -> Targets
-**U** -> ALUA
-**I** -> Interface
+* **S** -> System
+* **A** -> Hardware RAID
+* **O** -> Software RAID
+* **L** -> LVM
+* **F** -> File Systems
+* **H** -> Hosts
+* **D** -> Devices
+* **T** -> Targets
+* **U** -> ALUA
+* **I** -> Interface
 
 Pressing any of the hot keys will activate the main menu starting in the corresponding main menu heading. Use the arrow keys to navigate between main menu headings and sub-menu items. Use ENTER to select a function/dialog and ESCAPE to get out of the menu widget.
 
