@@ -25,7 +25,7 @@ Setting a NTP server is the easiest way to keep your ESOS system time up to date
 ### TUI Basics ###
 The ESOS text-based user interface (TUI) should be useful in any basic system setup, or storage provisioning functions depending on your hardware (RAID controller). Use the CLI (shell) for advanced configurations.
 
-When at the main menu (no dialogs or other widgets active) you can use the main menu hot keys to activate the main menu widget. These are first letter of each main menu option at the top of the screen: <b>S</b> -> System; <b>B</b> -> Back-End Storage; <b>D</b> -> Devices; <b>T</b> -> Targets; <b>H</b> -> Hosts; <b>I</b> -> Interface
+When at the main menu (no dialogs or other widgets active) you can use the main menu hot keys to activate the main menu widget. These are first letter of each main menu option at the top of the screen: **S** -> System; **A** -> Hardware RAID; **O** -> Software RAID; **L** -> LVM; **F** -> File Systems; **H** -> Hosts; **D** -> Devices; **T** -> Targets; **U** -> ALUA; **I** -> Interface
 
 Pressing any of the hot keys will activate the main menu starting in the corresponding main menu heading. Use the arrow keys to navigate between main menu headings and sub-menu items. Use ENTER to select a function/dialog and ESCAPE to get out of the menu widget.
 
@@ -43,17 +43,17 @@ After logging into ESOS, you will be in the text-based user interface. You can t
 
 You can then return to the TUI by hitting CTRL-D or the `exit` command.
 
-_The only normal, interactive editor that is installed on ESOS is "vi"._ For a handy `vi` cheat sheet, see <a href='http://www.lagmonster.org/docs/vi.html'>this</a> page.
+_The only normal, interactive editor that is installed on ESOS is "vi"._ For a handy `vi` cheat sheet, see [this](http://www.lagmonster.org/docs/vi.html) page.
 
 **Warning: Since the ESOS image (binaries, config. files, etc.) is loaded into RAM on boot, _it is important that you sync your configuration_ to the USB flash drive by using the `conf_sync.sh` command. There is a cron job setup to run `conf_sync.sh` every so often, but it should be good practice to always run `conf_sync.sh` after making configuration changes via the shell. When using the TUI, it will automatically sync the configuration when you exit.**
 ***
 
 ### Networking ###
-Next, you will want to configure your network interface(s), system host/domain names, resolver, etc. If you are configuring IPoIB interfaces, you will need to first enable the kernel module(s); see the <a href='22_Advanced_System_Configuration.md'>22_Advanced_System_Configuration</a> wiki page for details. To access the network configuration dialog: System -> Network Settings
+Next, you will want to configure your network interface(s), system host/domain names, resolver, etc. If you are configuring IPoIB interfaces, you will need to first enable the kernel module(s); see the [22_Advanced_System_Configuration](22_Advanced_System_Configuration) wiki page for details. To access the network configuration dialog: System -> Network Settings
 
 Then choose General Network Settings. In this dialog, you can set the system host name, domain name, and if you're not using DHCP, the default gateway and name servers.
 
-Now you can configure your network interfaces (if desired). Go to the network settings dialog (System -> Network Settings) and the choose the desired network interface (eg, ethX).
+Now you can configure your network interfaces (if desired). Go to the network settings dialog (System -> Network Settings) and the choose the desired network interface (eg, enp2s0).
 
 If you are using DHCP for an interface, choose the DHCP option in the radio widget, and change the default MTU if desired. When using DHCP, leave all of the other (eg, IP address, netmask, etc.) entry fields empty.
 
@@ -63,7 +63,7 @@ After all networking settings have been configured appropriately, you can then r
 
 If you are re-configuring network settings via SSH, please be careful when restarting the network services as you may lose connectivity if anything is not configured correctly.
 
-In ESOS, the <code>/etc/hosts</code> file is automatically updated each time the network rc script is run. If you have extra static host entries you'd like to use on your system, use the shell and create/edit the '/etc/xtra_hosts' file; the format is the same as the standard hosts file (IP_ADDRESS NAME).
+In ESOS, the '/etc/hosts' file is automatically updated each time the network rc script is run. If you have extra static host entries you'd like to use on your system, use the shell and create/edit the '/etc/xtra_hosts' file; the format is the same as the standard hosts file (IP_ADDRESS NAME).
 ***
 
 ### Mail Setup ###
@@ -74,19 +74,17 @@ Access the mail settings dialog: System -> Mail Setup
 All of the configurable options in the mail settings dialog should be self-explanatory. These settings will all be dependent on your SMTP service; please consult them for the appropriate settings. The alert email address field is the email address of the user that should receive the ESOS email alerts.
 
 Here are example settings for using Gmail SMTP:
-```
-SMTP host: smtp.gmail.com
-SMTP port: 587
-Use TLS: Yes
-Use STARTTLS: Yes
-Auth. Method: CRAM-MD5
-Auth. User: username@gmail.com
-Auth. Password: password
-```
+* SMTP host: smtp.gmail.com
+* SMTP port: 587
+* Use TLS: Yes
+* Use STARTTLS: Yes
+* Auth. method: CRAM-MD5
+* Auth. user: username@gmail.com
+* Auth. password: password
 
 After applying the ESOS mail settings (hitting 'OK') you will be prompted to send a test email message; choose 'Yes' and be sure your email setup is working.
 
-If you encounter any problems or errors when sending a test email message, consult /var/log/mail.log for help.
+If you encounter any problems or errors when sending a test email message, consult '/var/log/mail.log' for help.
 
 You can also send a test email message at any time after: System -> Send Test Email
 ***
@@ -98,21 +96,27 @@ Enterprise Storage OS supports console access via a serial port interface; here 
 * Parity bit: None
 * Stop bit: 1
 
-For GRUB and kernel messages, use "COM1" (ttyS0). For ESOS shell access via serial, you'll need to edit the <code>/etc/inittab</code> file and add/uncomment a line for your serial device (eg, ttyS1). Then you need to make init re-read the file by performing this command:
-`kill -HUP 1`
+For GRUB and kernel messages, use "COM1" (ttyS0). For ESOS shell access via serial, you'll need to edit the '/etc/inittab' file and add/uncomment a line for your serial device (eg, ttyS1). Then you need to make init re-read the file by performing this command:
+```
+kill -HUP 1
+```
 
 The TUI is not available when connecting via serial, only the shell is usable.
 ***
 
 ### Shutting Down & Rebooting ###
 To power off / shut down a running ESOS server, execute the following command from the shell:
-`poweroff`
+```
+poweroff
+```
 
 To reboot a running ESOS server, execute the following command from the shell:
-`reboot`
+```
+reboot
+```
 ***
 
 ### What's Next ###
-From here, you can now SSH into your ESOS storage server, configure your back-storage and setup your targets. Continue with the <a href='31_Basic_Back_End_Storage_Setup.md'>31_Basic_Back_End_Storage_Setup</a> document.
+From here, you can now SSH into your ESOS storage server, configure your back-storage and setup your targets. Continue with the [31_Basic_Back_End_Storage_Setup](31_Basic_Back_End_Storage_Setup) document.
 
-If you have any extra settings, or non-standard configuration items, see the <a href='22_Advanced_System_Configuration.md'>22_Advanced_System_Configuration</a> wiki page for guidance.
+If you have any extra settings, or non-standard configuration items, see the [22_Advanced_System_Configuration](22_Advanced_System_Configuration) wiki page for guidance.
