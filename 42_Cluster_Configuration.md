@@ -70,7 +70,9 @@ scstadmin -set_ttgt_attr 21:00:00:e0:8b:9d:74:49 -dev_group esos -tgt_group remo
 ```
 
 Now that ALUA is configured, you can configure the SCST resource. From this point forward, when you want your SCST devices to be used in the ALUA setup, you must run the following command command on each node for each device (DEVICE_NAME is the name of the SCST device):
-`scstadmin -add_dgrp_dev DEVICE_NAME -dev_group esos<`
+```
+scstadmin -add_dgrp_dev DEVICE_NAME -dev_group esos
+```
 
 The SCST RA uses two ALUA states for Master/Slave; the 'active' state for Master, and the 'nonoptimized' state for Slave. The reasoning behind using 'nonoptimized' is that we wanted the initiators to be able to pick a path themselves if something failed between it and the target (eg, switch, cable, HBA, etc.); this way it isn't required of the target (ESOS) to change ALUA state information based on an external path failure. This ALUA state seemed to work best in accomplishing this for most initiators.
 
@@ -141,6 +143,18 @@ conf_sync.sh
 ```
 ***
 
+### The ocf:esos:scst RA ###
+TODO
+***
+
+### The ocf:esos:alua RA ###
+TODO
+***
+
+### The ocf:esos:syncro RA ###
+TODO
+***
+
 ### The ocf:brick:btier RA ###
 Special thanks to Riccardo Bicelli for creating a BTIER resource agent (RA) for use with Pacemaker. This RA is included in ESOS; here is his original post for the BTIER RA: [http://think-brick.blogspot.it/2014/09/btier-resource-agents-for-pacemaker.html](http://think-brick.blogspot.it/2014/09/btier-resource-agents-for-pacemaker.html)
 
@@ -158,3 +172,9 @@ quit
 ```
 ***
 
+### The ocf:onesty:scst_qla2xtgt RA ###
+TODO
+***
+
+### The ocf:onesty:scst_aluadg RA ###
+TODO
