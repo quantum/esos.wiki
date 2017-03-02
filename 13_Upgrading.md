@@ -18,13 +18,13 @@ Choose an upgrade method and follow the steps below to upgrade Enterprise Storag
 ***
 
 ### Upgrade Procedure # 1 (Paranoid) ###
-The first step is to install the new ESOS version to an entirely new USB flash device. Follow the <a href='12_Installation.md'>12_Installation</a> guide.
+The first step is to install the new ESOS version to an entirely new USB flash device. Follow the [12_Installation](12_Installation) guide.
 
 After you have successfully created your new ESOS flash drive, its probably not a bad idea to try it on another computer/server to at least make sure it boots. This could save you some down time if there is a problem with the new ESOS USB device.
 
-Since ESOS is a sort of memory resident operating system, you can open an ESOS shell and run <code>conf_sync.sh</code> to synchronize your configuration files. Next, remove the ESOS USB flash drive from the running, powered on ESOS storage server you are upgrading.
+Since ESOS is a sort of memory resident operating system, you can open an ESOS shell and run `conf_sync.sh` to synchronize your configuration files. Next, remove the ESOS USB flash drive from the running, powered on ESOS storage server you are upgrading.
 
-For the next step, you will need to make use of a Linux workstation that has accessible USB ports. First, plug in the current/old ESOS USB drive and run <code>lsscsi</code> to get the device node:
+For the next step, you will need to make use of a Linux workstation that has accessible USB ports. First, plug in the current/old ESOS USB drive and run `lsscsi` to get the device node:
 ```
 [2:0:0:0]    disk    ATA      ST9160412AS      D005  /dev/sda 
 [3:0:0:0]    cd/dvd  TSSTcorp DVD+-RW TS-L633C DW50  /dev/sr0 
@@ -37,7 +37,7 @@ mkdir /mnt/old_esos
 mount /dev/sdb3 /mnt/old_esos
 ```
 
-Now plug in the newly created (updated) ESOS flash drive to the Linux workstation and grab the device node:<br>
+Now plug in the newly created (updated) ESOS flash drive to the Linux workstation and grab the device node:
 ```
 [2:0:0:0]    disk    ATA      ST9160412AS      D005  /dev/sda 
 [3:0:0:0]    cd/dvd  TSSTcorp DVD+-RW TS-L633C DW50  /dev/sr0 
@@ -62,21 +62,25 @@ You can now insert the newly created (upgraded) ESOS USB flash drive into the US
 ***
 
 ### Upgrade Procedure # 2 (Normal) ###
-With this method, you can use either a brand new USB flash drive (safer) or remove the existing USB device from your running ESOS server. Take that flash drive to another Linux system and follow the <a href='12_Installation.md'>12_Installation</a> wiki page.
+With this method, you can use either a brand new USB flash drive (safer) or remove the existing USB device from your running ESOS server. Take that flash drive to another Linux system and follow the [12_Installation](12_Installation) wiki page.
 
-Once the image has been installed to the flash drive, insert the USB drive into your running Enterprise Storage OS server, and run <code>conf_sync.sh</code> to synchronize your configuration with the new device.
+Once the image has been installed to the flash drive, insert the USB drive into your running Enterprise Storage OS server, and run `conf_sync.sh` to synchronize your configuration with the new device.
 ***
 
 ### Upgrade Procedure # 3 (Brave) ###
-This is the "in-place" upgrade method and is best used when you don't have physical access to the server, or you'd like to be <i>efficient</i> in your work. This method requires you have enough physical RAM in your server as the ESOS installation package will be transferred to the running Enterprise Storage OS server (via SCP/SFTP) and then extracted.
+This is the "in-place" upgrade method and is best used when you don't have physical access to the server, or you'd like to be _efficient_ in your work. This method requires you have enough physical RAM in your server as the ESOS installation package will be transferred to the running Enterprise Storage OS server (via SCP/SFTP) and then extracted.
 
 So, the first step is to make sure you have enough space in the /tmp file system. The /tmp tmpfs file system defaults to half of your available physical RAM. It needs to be big enough to hold the ESOS install tarball and any proprietary tools you want copy up for installation. Use this command to change the size of the /tmp file system (don't make it bigger than your amount of physical RAM):
-`mount -o remount,size=2G /tmp`
+```
+mount -o remount,size=2G /tmp
+```
 
 Next we need to get the new ESOS package to your running storage server:
-`scp esos-0.1.2.zip root@10.26.2.70:/tmp`
+```
+scp esos-0.1.2.zip root@10.26.2.70:/tmp
+```
 
-Now you can proceed with the normal installation procedure found on the <a href='12_Installation.md'>12_Installation</a> guide page. You'll SCP/SFTP any proprietary CLI RAID tools to the running ESOS storage server location (that the install script gives you).
+Now you can proceed with the normal installation procedure found on the [12_Installation](12_Installation) guide page. You'll SCP/SFTP any proprietary CLI RAID tools to the running ESOS storage server location (that the install script gives you).
 
 After the install is complete, run `conf_sync.sh` to synchronize your configuration with the USB flash drive. Its not a bad idea to double-check your configuration synchronized correctly by mounting the 'esos_conf' file system and giving it a once-over. Then you can reboot and you'll be running the new Enterprise Storage OS image!
 ***
