@@ -127,7 +127,7 @@ Since ESOS makes use of email as a communication method, a email-helper script (
 crm
 cib new notify
 configure primitive p_notify ocf:pacemaker:ClusterMon \
-params user="root" update="30" \>
+params user="root" update="30" \
 extra_options="-E /usr/local/bin/crm_mon_email.sh -e root" \
 op monitor on-fail="restart" interval="10"
 configure clone clone_notify p_notify \
@@ -144,7 +144,23 @@ conf_sync.sh
 ***
 
 ### The ocf:esos:scst RA ###
-TODO
+In addition to the ocf:esos:scst resource agent being used as described above, where it manages the SCST service (modules/daemons) itself, and the ALUA target group states, it can also be used to only start/stop the SCST subsystem. This would be useful if you wanted to run two sets (multi-state) of the ocf:esos:alua RA (see below). With this type of setup, you'd have one resource managing SCST each on each node, and then two ALUA resources with the preferred node set to a specific ESOS server. You could then achieve an "active/active" setup where you place some devices in one SCST device group, and some devices in another.
+
+SCST "clone" resource configuration (start/stop SCST only) example:
+```
+crm
+cib new scst
+configure primitive p_scst ocf:esos:scst \
+params alua=false \
+op start interval=0 timeout=120 \
+op stop interval=0 timeout=60 \
+op monitor interval=30 timeout=60
+configure clone clone_scst p_scst \
+meta interleave=true target-role=Started
+configure show
+cib commit scst
+quit
+```
 ***
 
 ### The ocf:esos:alua RA ###
