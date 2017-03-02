@@ -1,12 +1,12 @@
 ### Read This First ###
-Building ESOS from source is no longer the only option for installing/using ESOS; you may now download trunk snapshot packages that contain a pre-built disk image and everything you need to create a ESOS USB flash drive. If you'd still like to build ESOS from source, just for fun, or for developing ESOS, please continue...
+Building ESOS from source is not required for installing/using ESOS; you may download ESOS installer packages from our [downloads](http://download.esos-project.com/pkg_list.php) page which contain a pre-built disk image and everything you need to create a ESOS USB flash drive. If you'd still like to build ESOS from source, just for fun, or for developing ESOS, or to enable certain features (eg, special target drivers, ZFS, etc.) please continue...
 ***
 
 ### Build Prerequisites ###
 Here is a list of the build host system requirements:
 * A recent release, of a modern x86-64 Linux distribution (64-bit Linux is required since ESOS uses only 64-bit kernel/programs).
 * All of the typical software development packages (eg, GCC, GNU Make, Autoconf, Libtool, etc.) are required.
-* A USB flash drive that is at least 4 GB -- not really required for building, but needed to install the ESOS "distribution" on (see <a href='12_Installation.md'>12_Installation</a> after completing the build).
+* A USB flash drive that is at least 4 GB -- not really required for building, but needed to install the ESOS "distribution" on (see [12_Installation] after completing the build).
 * Git is required to pull the source down to your machine.
 * The configure script will check for all of the required tools/utilities that are used directly by the ESOS Makefile.
 * Other tools, libraries, etc. that are required by the packages/projects that ESOS uses should be caught by those project's configure scripts.
