@@ -183,6 +183,7 @@ clone-node-max=1 notify=true interleave=true
 configure show
 cib commit alua
 quit
+```
 ***
 
 ### The ocf:esos:syncro RA ###
