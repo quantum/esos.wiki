@@ -18,31 +18,54 @@ Deleting volumes / logical drives (Back-End Storage -> Delete Volume) and modify
 After you have configured your RAID logical drive(s), you can now proceed to the advanced back-end storage document, or below for creating a file system on the new device and adding virtual disks, or move on to adding your SCST device(s).
 ***
 
-### Back-End Storage File Systems ###
-Once you have your back-end storage block device(s) configured, either using the basic methods described above, or an advanced block device (DRBD, LVM2, etc.) configured, you can then create a file system on these devices if you choose. The purpose of doing this would then allow you to use the SCST FILEIO mode for your devices. The FILEIO mode has a couple differences from the SCST BLOCKIO mode: 1) FILEIO mode takes full advantage of the Linux page cache, and 2) allows you to have multiple "virtual disk" devices on a single back-end storage block device.
+### Local RAID Controller: LSI MegaRAID (CLI) ###
+The LSI Logic "MegaCLI" utility is an install option with ESOS (during the installation script). The utility allows you to create/delete/modify volumes (logical drives) on your MegaRAID controller. Below are a few examples of using the MegaCLI tool (MegaCli64 for us). A nice handy cheat sheet is located <a href='http://tools.rapidsoft.de/perc/perc-cheat-sheet.html'>here</a>. Or for a very in-depth document, consult the user guide available on LSI Logic's web site.
 
-While you may see better I/O performance when using FILEIO mode on systems with slower back-end storage, a big advantage is the ability to have multiple virtual disk files on a single block device (eg, RAID logical drive, DRBD device, md device, LVM2 device, etc.) in which each appear and function as an independent volume to the remote initiators.
+Get adapter information for the first MegaRAID adapter (0):
+`MegaCli64 -AdpAllInfo -a0`
 
-Here is an example of such a configuration:
-* A RAID5 volume is configured consisting of (4) 3 TB disks giving you less than 9 TB of usable disk space.
-* You can now create a file system on this new logical drive (volume) and you have less than 9 TB of space to create various virtual disks.
-* Then you decide to create (3) 50 GB virtual disk files for your three new servers (eg, boot_host1, boot_host2, boot_host3).
-* Now you want some data volumes for each server: (2) 500 GB data volumes (eg, host2_data1, host2_data2); (3) 100 GB data volumes (eg, host3_data1, host3_data2, host3_data3).
-* You'll then have (8) virtual disk files (volumes) available to your servers with a single back-end storage block device.
+A list of all the adapter's physical drives:
+`MegaCli64 -PDList -a0`
 
-Obviously your specific I/O requirements (performance, space, etc.) will all come into play on how many virtual disk files you can create on each back-end storage block device, but that should give you the general idea of this FILEIO mode concept.
+All of the logical drives for the adapter:
+`MegaCli64 -LDInfo -Lall -a0`
 
-Now, to create a file system on your newly configured back-end storage block device, go to the create-file-system dialog in the TUI (Back-End Storage -> Create File System). You'll be prompted to select a block device, and then on the next dialog screen you'll be show the current disk label layout (partition table) if any exists. Type a useful FS label name for the new file system, and choose the file system type (typically 'xfs' provides the best performance). Then hit 'OK' and a new GPT partition (disk label) will be created on the block device spanning the entire device and the new file system will be created on the first (only) partition. If prompted to mount the new file system, do so; your new file system is ready for virtual disk files, continue below.
+Delete logical drive 0:
+`MegaCli64 -CfgLdDel -L0 -a0`
 
-You can also easily remove/delete file systems in the TUI (Back-End Storage -> Remove File System). The file system will be unmounted and removed from the fstab file.
+Create a new RAID5 logical drive, with three physical disks, adaptive read-ahead (ADRA) and write cache enabled (WB):
+`MegaCli64 -CfgLDAdd -R5[8:0,8:1,8:2] WB ADRA -a0`
+
+Create a new RAID0 logical drive, with two physical disks, no read-ahead (NORA) and write cache disabled (WT):
+`MegaCli64 -CfgLDAdd -R0[8:0,8:1] WT NORA -a0`
+
+After you have created your new volume(s) you will need to find and record the SCSI device node (eg, /dev/sdz). You can easily find this using `lsscsi` or checking `dmesg`.
 ***
 
-### Virtual Disk Files ###
-Now that you have a file system created/mounted and available (described in the section above) you can create virtual disk files. These virtual disk files are independent storage volumes that can be shared with initiators, which is described in the subsequent ESOS wiki pages.
+### Local RAID Controller: Adaptec AACRAID (CLI) ###
+The arcconf utility is also an install option with ESOS for configuring Adaptec RAID controllers from inside the OS. This tool should work with most/all Adaptec SATA/SAS RAID controllers.
 
-Adding virtual disks is quite easy; in the TUI open the dialog (Back-End Storage -> Add Virtual Disk File). You'll be shown the total disk space on the file system, and the available disk space. You'll need to pick a meaningful name for the virtual disk file and the new virtual disk size -- this will be the actual virtual disk size that is presented to the initiators. Hit 'OK' can your new virtual disk will be created; the file needs to be zero'd out, so it may take a while depending on the speed of your back-end storage and the size of the new file.
+See all controller/drive/volume information for controller # 1:
+`arcconf GETCONFIG 1`
 
-When you no longer need a virtual disk, use the TUI to delete it (Back-End Storage -> Remove Virtual Disk File). _Be sure to end all I/O associated with the virtual disk and remove the SCST device first._
+Delete logical device (volume) 1 on controller 1:
+`arcconf DELETE 1 LOGICALDRIVE 1`
+
+Make a new RAID5 volume on controller 1 using three disks (channel 0, device numbers 2, 3, 4) with read cache enabled and write cache enabled:
+`arcconf CREATE 1 LOGICALDRIVE Rcache RON Wcache WB MAX 5 0 2 0 3 0 4`
+
+Make a new RAID0 volume on controller 1 using two disks (channel 0, device numbers 2, 3) with read cache disabled and write cache disabled:
+`arcconf CREATE 1 LOGICALDRIVE Rcache ROFF Wcache WT MAX 0 0 2 0 3`
+
+Once you've created a new volume on your Adaptec RAID controller, grab the SCSI device node (`lsscsi` works well) and continue with one of the target configuration sections below.
+***
+
+### Local RAID Controller: Other ###
+Other RAID controllers are supported, however, not all of them necessarily have a CLI tool for configuring volumes, adapter settings, etc. from inside of ESOS. See the <a href='03_Supported_Hardware.md'>03_Supported_Hardware</a> wiki page for a current list of supported controllers and possible corresponding CLI utilities.
+
+You can still use these other controllers with ESOS, you will just need to configure your volumes / logical drives "outside" of ESOS -- via the BIOS. Or seek the documentation for using the CLI tools on your own.
+
+If you find that your favorite "enterprise class" RAID controller is not supported by ESOS, please let us know on the esos-users Google Group. It would also be helpful to know if there are any CLI management tools that can be used to configure these controllers from inside the OS.
 ***
 
 ### What's Next ###
