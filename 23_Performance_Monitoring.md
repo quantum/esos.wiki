@@ -8,10 +8,10 @@ At current stage the daemon collects and stores block device metrics only, it ca
 The agent uses a single configuration file: '/etc/perf-agent.con' which contains all of the relevant options. The database connection string is formatted using a standard URL notation. Example of PostgreSQL and MySQL connection strings:
 
 ```
-#PostgreSQL
+# PostgreSQL
 DBURI = postgres://username:password@host/database
 
-#MySQL
+# MySQL
 DBURI = mysql://username:password@host/database
 ```
 
@@ -32,10 +32,14 @@ BlockDevices = sda sdb sdc
 
 ### Starting the Agent ###
 The agent can be started by the init script:
-`/etc/rc.d/rc.perfagent start`
+```
+/etc/rc.d/rc.perfagent start
+```
 
 Or in debug mode (which will print messages to stdout):
-`python /usr/local/perf-agent/perfagentmain.py`
+```
+python /usr/local/perf-agent/perfagentmain.py
+```
 
 To terminate the agent in debug mode press `CTRL+C`.
 
@@ -76,4 +80,26 @@ If you don't want to reduce the samples or you will automatically purge them by 
 ***
 
 ### Nagios ###
-TODO
+NRPE is included with ESOS; Nagios Remote Plugin Executor (NRPE) is a addon that is designed to allow you to execute Nagios plugins on remote Linux machines (like ESOS). You'll need to first enable the 'rc.nrpe' service so it starts at boot time; edit '/etc/rc.conf' and change it like this:
+```
+#rc.nrpe_enable=NO
+rc.nrpe_enable=YES
+```
+
+You'll then need to configure NRPE. See [this](https://assets.nagios.com/downloads/nagioscore/docs/nrpe/NRPE.pdf) document for assistance, or many other examples exist on the web. Use this command to start NRPE:
+```
+/etc/rc.d/rc.nrpe start
+```
+***
+
+### Munin ###
+Munin is a networked resource monitoring tool. In ESOS, we include the [munin-c](https://github.com/munin-monitoring/munin-c) package which is a C rewrite of the munin node components. To enable munin-c you'll need to edit '/etc/rc.conf' and change the line for 'rc.munin' to this:
+```
+#rc.munin_enable=NO
+rc.munin_enable=YES
+```
+
+Refer to the project home page for munin-c on configuration information. Once munin-c is configured, you can then start the service like this:
+```
+/etc/rc.d/rc.munin start
+```
