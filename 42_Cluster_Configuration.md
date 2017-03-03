@@ -37,7 +37,7 @@ cib commit scst
 quit
 ```
 
-If you want SCST to be loaded and running on the cluster nodes, but not necessarily "available" (path preference, see notes below) you can use 'ocf:esos:scst' as a multi-state resource. The resource agent (RA) relies on ALUA in SCST to function. Below are example ALUA configurations in SCST for a two node cluster (SCST must be running in order to configure this, use '/etc/rc.d/rc.scst' to enable and then disable SCST).
+If you want SCST to be loaded and running on the cluster nodes, but not necessarily "available" (path preference, see notes below) you can use 'ocf:esos:scst' as a multi-state resource. The resource agent (RA) relies on ALUA in SCST to function. Below are example ALUA configurations in SCST for a two node cluster (SCST must be running in order to configure this, use '/etc/rc.d/rc.scst' to enable and then disable SCST). _The examples are given below to illustrate the relation of the device groups, target groups, and targets between the two nodes. You can also use the TUI "ALUA" menu functions to configure ALUA on both nodes as well._
 
 On the first host, using the shell (Interface -> Exit to Shell):
 ```
@@ -164,11 +164,31 @@ quit
 ***
 
 ### The ocf:esos:alua RA ###
-TODO
+The ocf:esos:alua resource agent is special in that it doesn't actually start or stop the SCST services (modules/daemons) on the cluster nodes. Instead, it expects the SCST service to already be running, and this RA simply modifies or tests the running SCST ALUA configuration (checking target group states). You can run more than one of these resource sets (multi-state) in a cluster configuration, typically just two. This allows you to create one SCST device group for node "A" and one for node "B". You can then use cluster constraints to keep SCST device group "active" on one node, and the other group "active" on the opposing node. You would then manually map devices between these two device groups creating an active/active configuration. On fail-over, all of the devices would be accessed on the standing node.
+
+Here is an example of adding the ocf:esos_alua resource:
+```
+crm
+cib new alua
+configure primitive p_alua_node_a_devs ocf:esos:alua \
+params device_group=node_a_devs local_tgt_grp=node_a_local_grp remote_tgt_grp=node_a_remote_grp \
+m_alua_state=active s_alua_state=nonoptimized use_trans_state=true \
+op monitor interval=10 role=Master \
+op monitor interval=20 role=Slave \
+op start interval=0 timeout=120 \
+op stop interval=0 timeout=60
+ms ms_alua_node_a_devs p_alua_node_a_devs \
+meta master-max=1 master-node-max=1 clone-max=2 \
+clone-node-max=1 notify=true interleave=true
+configure show
+cib commit alua
+quit
 ***
 
 ### The ocf:esos:syncro RA ###
-TODO
+This is the resource agent for managing Broadcom/Avago/LSI "Syncro" virtual drive (VD) ownership. The RA uses an SCST device group as a parameter, and any raw SCSI disk devices (eg, using vdisk_blockio handler, and the block devices are the actual Syncro VD's) that are in this should be "owned" by the node. This RA was inspired by the 'syncrovd' agent from author Felix Zachlod.
+
+**After much testing with this RA, we do not recommend using it! The RA attempts to "own" a VD by using SCSI persistent reservations (PR's) and it works to a limited degree, however, many quirks are visible with the Syncro VD's after ownership is attempted. It is only given here for reference purposes, and possibly expanding on it in the future.**
 ***
 
 ### The ocf:brick:btier RA ###
@@ -189,8 +209,14 @@ quit
 ***
 
 ### The ocf:onesty:scst_qla2xtgt RA ###
-TODO
+This resource agent comes from author Felix Zachlod; its a special RA that some ESOS users may be interested in experimenting with. It works quite differently from the standard ocf:esos:scst and ocf:esos:alua RA's that were discussed above. It's used to start drivers and enable QLogic Fibre Channel ports as well as instantiate initiator groups, and I/O grouping. It is specifically made for HA Fibre Channel (FC) ALUA targets, and so it expects that every target port must have a unique target port ID.
+
+Use this to initialize your SCST instance before starting devices and device groups above it. So all your configuration can be held in the cluster manager, instead of manually configuring each node. SCST startup on system boot must be disabled.
+
+For additional information, please visit the GitHub repo for this RA: [https://github.com/FZachlod/scst_ocf_ra](https://github.com/FZachlod/scst_ocf_ra)
 ***
 
 ### The ocf:onesty:scst_aluadg RA ###
-TODO
+This is a another cluster RA that comes to us from Felix Zachlod. This resource agent manages SCST ALUA device groups. It's used to create device handlers, and exports/manages the ALUA states between targets. It also provide to our ESOS users if they would like experiment with an alternative RA for use with certain SCST configurations.
+
+For additional information, please visit the GitHub repo for this RA: [https://github.com/FZachlod/scst_ocf_ra](https://github.com/FZachlod/scst_ocf_ra)
