@@ -5,7 +5,7 @@ In ESOS you'll configure ALUA by creating "device groups" and then under these d
 ***
 
 ### Device Groups ###
-The ALUA target groups and states can be grouped by different sets of SCST devices, or they can be grouped all into one device group (typical). In the TUI, choose the <code>Add Device Group</code> function (ALUA -> Add Device Group) to create a new ALUA device group. Next you'll need to add the SCST devices to the newly created device group: ALUA -> Add Device to Group
+The ALUA target groups and states can be grouped by different sets of SCST devices, or they can be grouped all into one device group (typical). In the TUI, choose the add-device-group function (ALUA -> Add Device Group) to create a new ALUA device group. Next you'll need to add the SCST devices to the newly created device group: ALUA -> Add Device to Group
 
 Repeat to add all of the SCST devices into your device group.
 ***
@@ -19,8 +19,8 @@ Choose a unique target ID for the "local" and "remote" target groups. When you c
 ### Adding Targets ###
 Finally, you can add the SCST targets (ALUA -> Add Target to Group) to the newly created target groups. In the local target group, you'll add all of the SCST target names for target's that are on the ESOS machine. In the remote target group, add the target names of all the targets of the remote ESOS host. Set a unique relative target ID for each target you add (eg, 101, 102, etc.).
 
-This completes the base ALUA configuration. The TUI does not provide funtions for controlling the target group states directly, but this can be done on the command line in '/etc/scst.conf' file, or by using the `scstadmin` tool.
+This completes the base ALUA configuration. The TUI does not provide functions for controlling the target group states directly, but this can be done on the command line in '/etc/scst.conf' file, or by using the `scstadmin` tool.
 ***
 
-### What's Next ###
- Again, the target group state are usually controlled by the SCST RA in ESOS. See the [[22_Advanced_System_Configuration]] wiki page for information on configuring and using the SCST RA.
+### Next Steps ###
+ Again, the target group state are usually controlled by the SCST RA in ESOS. See the [42_Cluster_Configuration](42_Cluster_Configuration) wiki page for information on configuring and using the SCST RA.
