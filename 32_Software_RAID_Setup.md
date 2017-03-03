@@ -31,4 +31,6 @@ You can now use these new software RAID block devices as backing for a file syst
 ***
 
 ### Next Steps ###
-TODO
+After you've created your MD RAID array(s) you can then either run LVM on the arrays with the [33_LVM_Configuration](33_LVM_Configuration) wiki page, or create traditional file systems and virtual disk files -- check out the [34_File_Systems_Configuration](34_File_Systems_Configuration) page.
+
+You can also continue with the [35_Hosts_and_Initiators](35_Hosts_and_Initiators) page now if you're going to simply map the MD array devices directly.
