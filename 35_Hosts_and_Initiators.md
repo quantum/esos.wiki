@@ -17,7 +17,7 @@ To remove a host/security group in the TUI choose the Remove Group dialog (Hosts
 ### Adding/Removing Initiators ###
 After you have created a new host group, you'll want to add one or more initiators to the group. Select the Add Initiator dialog in the TUI (Hosts -> Add Initiator). When prompted, choose the target that is associated with the group you'd like to add the initiator to. Next, select the desired host group.
 
-The initiator name should be the unique identifier for the remote initiator.
+The initiator name is the unique identifier for the remote initiator. For certain SAN target types, the initiators may already be visible you may be able to select them in the dialog without typing the initiator name by hand. If you need to type the initiator name manually, follow these guidelines:
 * For Fibre Channel initiators, this is the WWN (port name); it should be 8 bytes, with each byte separated by a ':' and lower-case alphabetic characters (eg, "10:00:00:00:c9:99:03:c3").
 * For iSCSI initiators, use the iSCSI Qualified Name (IQN) for the remote initiator (eg, "iqn.1991-05.com.microsoft:cm-1204-o-11.mccad.mcc.edu").
 * For InfiniBand initiators:
@@ -27,8 +27,8 @@ The initiator name should be the unique identifier for the remote initiator.
 * The initiator name may also contain simple DOS-type patterns: '*', '?', '!'
 * The '*' means match all characters/symbols; the '?' means match a single character/symbol; the '!' can be used to revert the value of a pattern.
 
-Use the Remove Initiator dialog (Hosts -> Remove Initiator) in the ESOS TUI to remove an initiator from a security group. _Be sure I/O is stopped for the remote initiator._
+Use the remove-initiator dialog (Hosts -> Remove Initiator) in the ESOS TUI to remove an initiator from a security group. _Be sure I/O is stopped for the remote initiator._
 ***
 
 ### Next Steps ###
-Now that you have created your SCST security group(s) and added the initiator(s), you can move on to creating your SCST device and mapping the device as a LUN to one of these host groups. Go to the <a href='51_Device_Configuration.md'>51_Device_Configuration</a> page.
+Now that you have created your SCST security group(s) and added the initiator(s), you can move on to creating your SCST device and mapping the device as a LUN to one of these host groups. Go to the [36_Devices_and_Mappings](36_Devices_and_Mappings) page.
