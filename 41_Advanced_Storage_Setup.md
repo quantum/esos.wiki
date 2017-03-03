@@ -90,11 +90,55 @@ You should now have a dual-primary DRBD resource available as /dev/drbd0 on both
 ***
 
 ### DM Multipath ###
-TODO
+Typically DM (device mapper) multipath is used on the initiator side to handle multipathing I/O (eg, multiple target interfaces) and it handles picking the proper path for I/O, handling failures, and even round-robin'ing I/O across multiple paths for performance.
+
+On the target (ESOS) side, multipath is typically used for a couple different reasons:
+* The ESOS host is used as a gateway between different SAN mediums. Say you have LUN's presented to an ESOS host via Fibre Channel, where ESOS is the initiator for Fibre Channel and the volumes are visible as block devices. If multiple paths are presented, you'd run multipath-tools to turn several paths into logical devices. You could then use ESOS to present those devices to some other initiators say across iSCSI (or whatever SAN medium).
+* Another more common use is if you have dual-domain SAS disks, and/or have two servers connected redundantly to SAS enclosures (redundant I/O modules, dual-domain SAS disks). This then presents two block devices to ESOS, one pair for each physical SAS disk. You'd then use multipath-tools and this will create one logical block device to use on the ESOS side.
+
+The multipath-tools service is disabled by default -- to enable it, simply edit the /etc/rc.conf file and set 'rc.multipathd_enable' to "YES". Next, you'll need to create a multipath-tools configure file ('/etc/multipath.conf') which can vary based on your hardware configuration. You'll typically want to exclude, or blacklist (depending on your configuration) the ESOS boot device at the very least.
+
+Here is an example '/etc/multipath.conf' configuration file that may work well for dual-domain SAS disks:
+```
+blacklist {
+    device {
+        vendor "SanDisk"
+        product "Extreme"
+    }
+}
+
+defaults {
+    polling_interval 5
+    path_selector "round-robin 0"
+    path_grouping_policy failover
+    getuid_callout "/usr/lib/udev/scsi_id --whitelisted --device=/dev/%n"
+    prio const
+    path_checker directio
+    rr_min_io 1000
+    rr_weight uniform
+    failback manual
+    no_path_retry fail
+    user_friendly_names no
+}
+```
+
+Our ESOS USB flash drive is a "SanDisk Extreme" and so we blacklist that device in the configuration file which prevents device-mapper (DM) logical devices from being created. You can now start multipath-tools (`multipathd`) with this command:
+```
+/etc/rc.d/rc.multipathd start
+```
+
+Check your logical device layout and path states with this command:
+```
+multipath -ll
+```
+
+There are many configuration options for multipath-tools. Search the web for examples, and tweak your configuration as need for your hardware setup.
 ***
 
 ### ZFS ###
-TODO
+Native ZFS on Linux is included with ESOS as a build-time option. Currently, the pre-built packages offered in the ESOS downloads area _do not_ include ZFS support due to the controversy surrounding the ZFS license and the GPL. That said, recently Ubuntu made the decision to distribute ZFS with the Ubuntu Linux distributions. Our project may follow suit in the future, but for now, you must enable it when building ESOS from source ('--enable-zfs').
+
+There are so many guides and examples available on the internet for using ZFS, we're not even going to attempt to cover any of that in this wiki page. Again, ESOS employs the [ZFS on Linux](http://zfsonlinux.org/) project which provides a native port of ZFS to Linux. Search the web for ZFS administration information if you're not familiar, or check out [this](https://github.com/zfsonlinux/zfs/wiki/Admin-Documentation) page which has several links to other ZFS guides that are available.
 ***
 
 ### Virtual Tape Library (VTL) ###
