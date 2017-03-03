@@ -16,15 +16,15 @@ Your specific use/needs will determine the appropriate SCST I/O mode to select a
 ***
 
 ### Adding/Removing Devices ###
-To add a new device in ESOS, choose the Add Device function/dialog (Devices -> Add Device). You will first be prompted to choose a SCST device handler (I/O modes described above).
+To add a new device in ESOS, choose the add-device function/dialog (Devices -> Add Device). You will first be prompted to choose a SCST device handler (I/O modes described above).
 
 * For the dev_disk, dev_disk_perf, dev_changer, dev_tape, and dev_tape_perf handlers, the next selection choice will be the SCSI disk/changer/tape, and that is the only requirement for setting up one of these devices.
 * The vcdrom handler requires you to select an ISO image file with no additional user input required.
 * For the vdisk_blockio handler you will be prompted to choose a back-end storage block device. This is typically a SCSI disk block device (/dev/sdX) or may be a advanced block device such as DRBD, Linux md RAID, LVM2, etc. After you have selected the block device, you'll be prompted for a device name and a few other parameters which should be self explanatory. See the SCST documentation (README) for a thorough explanation of these SCST device options.
-* For the vdisk_fileio handler you will be prompted to choose a "virtual disk" file. This is a file on a file system that you created and setup previously (<a href='31_Basic_Back_End_Storage_Setup.md'>31_Basic_Back_End_Storage_Setup</a>). After selecting the desired virtual disk file, you'll need to configure a few SCST device parameters, similar to the vdisk_blockio handler options. See the SCST README for more information on these configuration options.
+* For the vdisk_fileio handler you will be prompted to choose a "virtual disk" file. This is a file on a file system that you created and setup previously ([34_File_Systems_Configuration](34_File_Systems_Configuration)). After selecting the desired virtual disk file, you'll need to configure a few SCST device parameters, similar to the vdisk_blockio handler options. See the SCST README for more information on these configuration options.
 * With the vdisk_nullio handler you need to only choose a device name and set a few configuration options since no real I/O is performed on a back-end storage device with this I/O mode (handler).
 
-When you no longer need a SCST device, it can easily be removed in the TUI: Devices -> Delete Device
+When you no longer need a SCST device, it can easily be removed in the TUI: Devices -> Remove Device
 
 Be sure there is no active I/O on the device before deleting it! Although when deleting a SCST device, no data is actually removed/deleted/altered on the back-end storage device, you should still be sure its not in use. Minimal human-error checking is performed with this function (eg, not checked for mappings, etc.).
 ***
@@ -32,28 +32,29 @@ Be sure there is no active I/O on the device before deleting it! Although when d
 ### Mapping & Unmapping Devices ###
 After you have added a SCST device, you then need to map it to a security/host group and choose a logical unit number. This will make the device visible to your initiator(s).
 
-In the TUI, choose the <code>Map to Group</code> function (Devices -> Map to Group) to add a device-LUN mapping. You will first be prompted to choose a SCST device. After selecting the device, you will need to choose a target -- choose the target that you add the security group to. Next you will be prompted to choose the host/security group, and finally you'll be presented with the device-LUN mapping dialog. Use the up/down arrow keys to scroll to the desired Logical Unit Number (LUN) for the selected device. _If your initiator(s) do not have "sparse LUN" support, be sure that you have a LUN 0 presented to the initiator(s)._ You can also optionally choose to set this device-LUN mapping as read-only; hit OK to complete the device-LUN mapping.
+In the TUI, choose the map-to-host-group function (Devices -> Map to Host Group) to add a device-to-LUN mapping. You will first be prompted to choose a SCST device. After selecting the device, you will need to choose a target -- choose the target that you add the security group to. Next you will be prompted to choose the host/security group, and finally you'll be presented with the device-LUN mapping dialog. Use the up/down arrow keys to scroll to the desired Logical Unit Number (LUN) for the selected device. _If your initiator(s) do not have "sparse LUN" support, be sure that you have a LUN 0 presented to the initiator(s)._ You can also optionally choose to set this device-to-LUN mapping as read-only; hit OK to complete the device-to-LUN mapping.
 
-You can also remove device-LUN mappings in the TUI (Devices -> Unmap from Group). Removing a device-LUN mapping does not delete the device, it only makes the device not visible to the initiators in the selected host group.
+You can also remove device-to-LUN mappings in the TUI (Devices -> Unmap from Host Group). Removing a device-to-LUN mapping does not delete the device, it only makes the device not visible to the initiators in the selected host group.
 ***
 
 ### Getting Device/LUN Information ###
-The TUI can be used to gather some more or less basic information on the LUN layout and SCST devices on your ESOS host. Use the CLI for additional information (eg, /etc/scst.conf file).
+The TUI can be used to gather some more or less basic information on the LUN layout and SCST devices on your ESOS host. Use the CLI for additional information (eg, the '/etc/scst.conf' file).
 
-Use the LUN Layout dialog (Devices -> LUN Layout) for a nice overview of all of the targets, groups, initiators, LUNs and their relationship on your ESOS storage server.
+Use the LUN/group-layout dialog (Devices -> LUN/Group Layout) for a nice overview of all of the targets, groups, initiators, LUN's and their relationship on your ESOS storage server.
 
-Use the Device Information dialog (Devices -> Device Information) for detailed information and attributes of your SCST devices.
+Use the device-information dialog (Devices -> Device Information) for detailed information and attributes of your SCST devices.
 ***
 
 ### Modifying Device Attributes ###
 While modifying or updating SCST device attributes is not supported directly using the TUI, you can simply unmap and remove the SCST device, and then re-add it if you are changing attributes.
 
-Or, it may be more convenient to use the CLI (shell) to modify SCST device parameters without possibly disrupting I/O (depending on the change). To do this, you simply update the SCST configuration file and apply the changes using the <code>scstadmin</code> tool. When in the TUI, exit to the shell (Interface -> Exit to Shell). Update the SCST configuration file ('/etc/scst.conf') as desired. Then you can apply the changes:
+Or, it may be more convenient to use the CLI (shell) to modify SCST device parameters without possibly disrupting I/O (depending on the change). To do this, you simply update the SCST configuration file and apply the changes using the `scstadmin` tool. When in the TUI, exit to the shell (Interface -> Exit to Shell). Update the SCST configuration file ('/etc/scst.conf') as desired. Then you can apply the changes:
 ```
 scstadmin -config /etc/scst.conf
 ```
+
 You may be warned of errors or possible I/O disruption for the requested changes. See the SCST project's documentation for more information on using the `scstadmin` command.
 ***
 
-### What's Next ###
-After you've setup your SCST devices and mapped them as LUNs to security groups, you're ready to enable the target(s) which will make the storage targets visible to remote initiators. Continue with the <a href='61_Target_Configuration.md'>61_Target_Configuration</a> document.
+### Next Steps ###
+After you've setup your SCST devices and mapped them as LUNs to security groups, you're ready to enable the target(s) which will make the storage targets visible to remote initiators. Continue with the [37_Target_Configuration](37_Target_Configuration) document.
