@@ -89,42 +89,6 @@ drbdadm primary r0
 You should now have a dual-primary DRBD resource available as /dev/drbd0 on both nodes. You can use this block device node as an SCST device, or use an additional storage management/provisioning layer on top of the DRBD resource (LVM2, software RAID, etc.), or whatever other advanced storage configuration you might dream up.
 ***
 
-### Linux Software RAID (md) ###
-The `mdadm` tool is provided with ESOS to manage Linux software RAID (md) arrays. Since there are so many good guides, articles, and information on using mdadm available on the Internet, we won't even mention a specific link in this document; simply Google "mdadm howto" and you'll get a whole slew of them. We'll provide a couple basic examples below. Possible ESOS storage configuration ideas that make use of software RAID might include using RAID0 across two different hardware RAID controllers to possibly gain performance, or using software RAID1 across multiple hardware RAID controllers or SCSI disks to increase reliability.
-
-Create a partition on each SCSI disk block device you'd like to use for software RAID ("Linux RAID Autodetect", type 'fd'). You can use either `fdisk` or `parted` to create partitions (both are included with ESOS).
-
-To create a RAID0 (striped) volume with a 64 KiB chunk size on two disks, run the following command:
-`mdadm --create /dev/md0 --chunk=64 --level=0 --raid-devices=2 /dev/sda1 /dev/sdb1`
-
-To create a RAID1 (mirrored) volume with a 64 KiB chunk size on two disks, run the following command:
-`mdadm --create /dev/md0 --chunk=64 --level=1 --raid-devices=2 /dev/sda1 /dev/sdb1`
-
-You can now use these new software RAID block devices as backing for a file system, or directly as a vdisk_blockio SCST device, or in conjunction with another storage management layer (eg, LVM2). The possibilities are limitless!
-***
-
-### Logical Volume Manager (LVM2) ###
-The Logical Volume Manager in Linux is a time-tested, stable piece of software. Its used by default on installs in big-name Linux distributions and has proven its usefulness. In ESOS, LVM a very helpful layer when use between the back-end storage devices, and SCST targets. It allows one to partition and manage back-storage easily, and includes advanced features like snapshots. There is lots of great information on using LVM2 on the web, so we definitely won't try to cover everything here. We'll provide a few brief examples below.
-
-The clvmd daemon is also included with ESOS. This service is utilized when using LVM2 in a cluster; it prevents concurrent metadata updates from different nodes on shared storage (eg, using DRBD). The clvmd service is disabled by default. The clvmd daemon uses DLM for locking and requires a working Corosync cluster. To enable clvmd and dlm_controld, edit /etc/rc.conf, then change the value for 'rc.dlm_enable' and 'rc.clvmd_enable' to 'YES'. After you are sure Corosync is running and you have quorum (check it with: `corosync-cfgtool -s`) start the services:
-
-```
-/etc/rc.d/rc.dlm start
-/etc/rc.d/rc.clvmd start
-```
-
-To create a physical volume (PV) for LVM using an entire SCSI disk (/dev/sdc):
-`pvcreate -v /dev/sdc`>
-
-Next you can create a volume group (VG) for LVM using the PV we created above:
-`vgcreate -v big_space_1 /dev/sdc`
-
-Now we can create a 500 GB logical volume (LV) called "small_vmfs_1" that can be used with SCST:
-`lvcreate -v -L 500G -n small_vmfs_1 big_space_1`
-
-These were a couple very basic examples that should show you how to get started with LVM2; this software is very powerful and flexible and can be used in a number of different ways. Read up on the LVM2 documentation (and man pages)!
-***
-
 ### Local RAID Controller: LSI MegaRAID (CLI) ###
 The LSI Logic "MegaCLI" utility is an install option with ESOS (during the installation script). The utility allows you to create/delete/modify volumes (logical drives) on your MegaRAID controller. Below are a few examples of using the MegaCLI tool (MegaCli64 for us). A nice handy cheat sheet is located <a href='http://tools.rapidsoft.de/perc/perc-cheat-sheet.html'>here</a>. Or for a very in-depth document, consult the user guide available on LSI Logic's web site.
 
