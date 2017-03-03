@@ -127,5 +127,5 @@ vconfig add eno1 5
 After the VLAN interface has been added, you can then exit the shell, and from the TUI configure the VLAN interface (System -> Network Settings). Select the VLAN interface then you can select the IP setting (DHCP or static). Apply the settings by restarting the network stack when prompted.
 ***
 
-### What's Next ###
+### Next Steps ###
 From here, you can now SSH into your ESOS storage server, configure your back-storage and setup your targets. Continue with [31_Hardware_RAID_Setup](31_Hardware_RAID_Setup) or [32_Software_RAID_Setup](32_Software_RAID_Setup).
