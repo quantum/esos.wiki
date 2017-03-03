@@ -59,7 +59,7 @@ _The only normal, interactive editor that is installed on ESOS is "vi"._ For a h
 ***
 
 ### Networking ###
-Next, you will want to configure your network interface(s), system host/domain names, resolver, etc. If you are configuring IPoIB interfaces, you will need to first enable the kernel module(s); see the [22_Advanced_System_Configuration](22_Advanced_System_Configuration) wiki page for details. To access the network configuration dialog: System -> Network Settings
+Next, you will want to configure your network interface(s), system host/domain names, resolver, etc. If you are configuring IPoIB interfaces, you will need to first enable the kernel module(s); see the [22_Advanced_System_Setup](22_Advanced_System_Setup) wiki page for details. To access the network configuration dialog: System -> Network Settings
 
 Then choose General Network Settings. In this dialog, you can set the system host name, domain name, and if you're not using DHCP, the default gateway and name servers.
 
@@ -127,6 +127,6 @@ reboot
 ***
 
 ### What's Next ###
-From here, you can now SSH into your ESOS storage server, configure your back-storage and setup your targets. Continue with the [31_Basic_Back_End_Storage_Setup](31_Basic_Back_End_Storage_Setup) document.
+From here, you can now SSH into your ESOS storage server, configure your back-storage and setup your targets. Continue with the [41_Hardware_RAID_Setup](41_Hardware_RAID_Setup) or [42_Software_RAID_Setup](42_Software_RAID_Setup) document.
 
-If you have any extra settings, or non-standard configuration items, see the [22_Advanced_System_Configuration](22_Advanced_System_Configuration) wiki page for guidance.
+If you have any extra settings, or non-standard configuration items, see the [22_Advanced_System_Setup](22_Advanced_System_Setup) wiki page for guidance.
