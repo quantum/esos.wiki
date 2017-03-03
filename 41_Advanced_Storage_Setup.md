@@ -146,9 +146,9 @@ ESOS includes the mhVTL software (virtual tape library); this, combined with dat
 
 The data storage location (mount point in the file system) is hard coded in the software (/mnt/mhvtl). You'll need to create a new back-end storage device and file system then mount it on `mnt/mhvtl` and update the fstab file.
 
-If you are going to use lessfs for de-duplication as the mhVTL storage backing, you will want to use a separate persistent storage device (RAID volume) for the lessfs configuration data and database. You will then use the `/mnt/mhvtl` location for a separate underlying back-end storage file system, and then use the same location as the lessfs mount point. The key point here is that you need two separate persistent file systems for this setup with lessfs and mhVTL: One for the lessfs data, and one the mhVTL data.
+If you are going to use lessfs for de-duplication as the mhVTL storage backing, you will want to use a separate persistent storage device (RAID volume) for the lessfs configuration data and database. You will then use the '/mnt/mhvtl' location for a separate underlying back-end storage file system, and then use the same location as the lessfs mount point. The key point here is that you need two separate persistent file systems for this setup with lessfs and mhVTL: One for the lessfs data, and one the mhVTL data.
 
-We'll present a very basic mhVTL configuration on this page. See the mhVTL <a href='https://sites.google.com/site/linuxvtl2/'>page</a> for additional setup/configuration information.
+We'll present a very basic mhVTL configuration on this page. See the [mhVTL](https://sites.google.com/site/linuxvtl2/) page for additional setup/configuration information.
 
 First, create the /etc/mhvtl/device.conf file:
 ```
@@ -207,12 +207,16 @@ Slot 10: L10010S3
 ```
 
 You can now start the mhVTL service in a ESOS shell:
-`/etc/rc.d/rc.mhvtl start`
+```
+/etc/rc.d/rc.mhvtl start
+```
 
-You should now have a mhVTL virtual tape library running on your ESOS storage server! You can check that the robot/drives are available with the `lsscsi -g` command. After the VTL is configured, you'll use the <a href='51_Device_Configuration.md'>51_Device_Configuration</a> wiki page to create the corresponding SCST devices.
+You should now have a mhVTL virtual tape library running on your ESOS storage server! You can check that the robot/drives are available with the `lsscsi -g` command. After the VTL is configured, you'll use the [36_Devices_and_Mappings](36_Devices_and_Mappings) wiki page to create the corresponding SCST devices.
 ***
 
-### Inline Data De-duplication ###
+### Inline Data De-duplication (Deprecated) ###
+_Using lessfs is deprecated in ESOS and may be removed in future releases. We recommend using ZFS if de-duplication is needed. The information below is provided for reference purposes only._
+
 De-duplication in ESOS is handled by lessfs, a virtual file system for FUSE. The lessfs file system is mounted on top of a "normal" (eg, ext3, xfs, etc.) and provides compression and encryption. You can then use this lessfs file system as your back-end storage for mhVTL or SCST FILEIO devices, seamlessly providing de-duplication.
 
 A separate, unique lessfs configuration file is needed for each lessfs file system. One configuration file can not handle multiple lessfs instances. A database (local files, Berkeley DB) is used for each lessfs file system, which is configured using the lessfs configuration file.
@@ -250,23 +254,29 @@ COMPRESSION=snappy
 ```
 
 Create the new lessfs file system:
-`mklessfs -f -c /mnt/vdisks/test_fs_1/lessfs.cfg`
+```
+mklessfs -f -c /mnt/vdisks/test_fs_1/lessfs.cfg
+```
 
-Now add this line to your /etc/fstab file; be sure this line is <i>after</i> your normal, back-end file system that lessfs sits on top of:
-`lessfs#/mnt/vdisks/test_fs_1/lessfs.cfg /mnt/vdisks/test_fs_1/data fuse defaults 0 0`
+Now add this line to your /etc/fstab file; be sure this line is _after_ your normal, back-end file system that lessfs sits on top of:
+```
+lessfs#/mnt/vdisks/test_fs_1/lessfs.cfg /mnt/vdisks/test_fs_1/data fuse defaults 0 0
+```
 
 You can now mount your lessfs file system:
-`mount /mnt/vdisks/test_fs_1/data`
+```
+mount /mnt/vdisks/test_fs_1/data
+```
 
-You now have a file system that supports inline data de-duplication and can be used for virtual disk files (vdisk_fileio). If you are going to use lessfs in conjunction with mhVTL, you should use a separate storage device for the lessfs configuration and metadata (database files) since the VTL path is static. See the <a href='http://www.lessfs.com/wordpress/'>lessfs</a> web site for additional documentation and an explanation of the configuration parameters.
+You now have a file system that supports inline data de-duplication and can be used for virtual disk files (vdisk_fileio). If you are going to use lessfs in conjunction with mhVTL, you should use a separate storage device for the lessfs configuration and metadata (database files) since the VTL path is static. See the [lessfs](http://www.lessfs.com/wordpress/) web site for additional documentation and an explanation of the configuration parameters.
 ***
 
 ### Block Layer Caching ###
 Several different block level (layer) caching solutions exist in ESOS. These software options allow you to use some type of fast storage (eg, an SSD) as a caching device to improve the performance of some other lower-end (probably large) storage. These would be similar or an alternative to controller-side (hardware) caching options like MegaRAID CacheCade or Adaptec maxCache. At the time of writing this, Enterprise Storage OS includes the following options:
-* bcache <a href='http://bcache.evilpiepirate.org/'>http://bcache.evilpiepirate.org/</a>
-* dm-cache <a href='http://visa.cs.fiu.edu/tiki/dm-cache'>http://visa.cs.fiu.edu/tiki/dm-cache</a>
-* EnhanceIO <a href='https://github.com/stec-inc/EnhanceIO'>https://github.com/stec-inc/EnhanceIO</a>
-* lvmcache <a href='https://sourceware.org/lvm2/'>https://sourceware.org/lvm2/</a>
+* bcache [http://bcache.evilpiepirate.org/](http://bcache.evilpiepirate.org/)
+* dm-cache [http://visa.cs.fiu.edu/tiki/dm-cache](http://visa.cs.fiu.edu/tiki/dm-cache)
+* ~~EnhanceIO [https://github.com/stec-inc/EnhanceIO](https://github.com/stec-inc/EnhanceIO)~~
+* lvmcache [https://sourceware.org/lvm2/](https://sourceware.org/lvm2/)
 
 We'll attempt to give a brief setup example for each of these; please consult the project web sites above for additional information.
 
@@ -290,7 +300,7 @@ echo "6d4ab278-0844-4a50-8e74-87aeda4fd353" &gt; /sys/block/sdd/bcache/attach
 You should now have a /dev/bcacheX device node that you can use.
 
 #### dm-cache ####
-Now we'll take a look at setting up dm-cache. Two different block devices (or segments) are needed for dm-cache: (1) for the cache metadata, and (1) for the cache regions. For this example setup, we created both on one single SSD-backed volume using LVM. See <a href='http://blog.kylemanna.com/linux/2013/06/30/ssd-caching-using-dmcache-tutorial/'>this</a> article for a more in-depth example; for the example shown below, metadata size was not taken into account.
+Now we'll take a look at setting up dm-cache. Two different block devices (or segments) are needed for dm-cache: (1) for the cache metadata, and (1) for the cache regions. For this example setup, we created both on one single SSD-backed volume using LVM. See [this](http://blog.kylemanna.com/linux/2013/06/30/ssd-caching-using-dmcache-tutorial/) article for a more in-depth example; for the example shown below, metadata size was not taken into account.
 ```
 pvcreate /dev/sda
 vgcreate ssd_vg /dev/sda
@@ -317,7 +327,9 @@ dmsetup suspend cached_dev
 dmsetup remove cached_dev
 ```
 
-#### EnhanceIO ####
+#### EnhanceIO (Deprecated) ####
+_Using EnhanceIO is deprecated in ESOS and may be removed in future releases. We recommend using bcache or lvmcache if block layer caching is needed. The information below is provided for reference purposes only._
+
 The setup procedure for EnhanceIO cache devices is pretty clear-cut; the source or backing device (the device you want to "enhance") can already contain data and even have a mounted file system while adding/deleting a cache. The `eio_cli` tool that comes with ESOS is a special version that supports non-udev setups (like mdev in ESOS). EnhanceIO is disabled in ESOS by default; edit the /etc/rc.conf file and set 'rc.eio_enable' to "YES". Next, you'll need to setup your cache device using the `eio_cli` tool (be sure to always use the "-u" option to disable support for udev):
 ```
 eio_cli create -u -d /dev/disk-by-id/SERIAL-B8CEA82A -s /dev/disk-by-id/SERIAL-A65CBA25 -m wb -c my_cache
@@ -371,7 +383,9 @@ lvremove VolumeGroup1/lv1_cache
 To add the cache back in, you will need to recreate the cache pool from scratch and assign it back to the logical volume.
 ***
 
-### Automatic Tiered Block Devices (BTIER) ###
+### Automatic Tiered Block Devices - BTIER (Deprecated) ###
+_Using BTIER is deprecated in ESOS and may be removed in future releases. We recommend using back-end storage that fits the needs of your application. The information below is provided for reference purposes only._
+
 BTIER configuration should be similar to Linux distributions. There is a decent article [here](http://www.lessfs.com/wordpress/?p=924) on configuring BTIER. Skip past the building/installation part and start with configuring BTIER devices in that article.
 
 As an example configuration, assuming we have a Linux RAID (md) RAID1 volume that consists of two SSDs (md0) and a Linux RAID RAID5 volume that contains several SATA drives (md1), then we can create a BTIER device like this:
@@ -411,14 +425,10 @@ Edit the /etc/rc.conf file and set "rc.rbdmap_enable" to "YES" and then start it
 /etc/rc.d/rc.rbdmap start
 ```
 
-If you get any error messages, check the kernel logs (<code>dmesg</code>). See this article if you have any "feature set mismatch" errors: <a href='http://cephnotes.ksperis.com/blog/2014/01/21/feature-set-mismatch-error-on-ceph-kernel-client/'>http://cephnotes.ksperis.com/blog/2014/01/21/feature-set-mismatch-error-on-ceph-kernel-client/</a>
+If you get any error messages, check the kernel logs (`dmesg`). See this article if you have any "feature set mismatch" errors: [http://cephnotes.ksperis.com/blog/2014/01/21/feature-set-mismatch-error-on-ceph-kernel-client/](http://cephnotes.ksperis.com/blog/2014/01/21/feature-set-mismatch-error-on-ceph-kernel-client/)
 ***
 
 ### File Systems & Virtual Disk Files ###
 After you have setup/configured your advanced back-end storage, it will still appear as a block device, just as described in the basic back-storage wiki document.
 
-With this logical block device, you can now create a file system on it and create virtual disk files, if desired. Follow the same steps as described in the <a href='31_Basic_Back_End_Storage_Setup.md'>31_Basic_Back_End_Storage_Setup</a> document for making file systems and adding virtual disk files, but with the advanced back-storage, you'll select your DRBD block device (eg, /dev/drbd0) or whatever advanced block device you configured.
-***
-
-### Next Steps ###
-You should now continue on to the <a href='41_Hosts_and_Initiators.md'>41_Hosts_and_Initiators</a> wiki page which will guide you through configuring SCST security groups.
+With this logical block device, you can now create a file system on it and create virtual disk files, if desired. Follow the same steps as described in the [34_File_Systems_Configuration](34_File_Systems_Configuration) document for making file systems and adding virtual disk files, but with the advanced back-storage, you'll select your DRBD block device (eg, /dev/drbd0) or whatever advanced block device you configured.
