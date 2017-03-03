@@ -127,6 +127,6 @@ reboot
 ***
 
 ### What's Next ###
-From here, you can now SSH into your ESOS storage server, configure your back-storage and setup your targets. Continue with the [41_Hardware_RAID_Setup](41_Hardware_RAID_Setup) or [42_Software_RAID_Setup](42_Software_RAID_Setup) document.
+From here, you can now SSH into your ESOS storage server, configure your back-storage and setup your targets. Continue with the [31_Hardware_RAID_Setup](31_Hardware_RAID_Setup) or [32_Software_RAID_Setup](32_Software_RAID_Setup) document.
 
 If you have any extra settings, or non-standard configuration items, see the [22_Advanced_System_Setup](22_Advanced_System_Setup) wiki page for guidance.
