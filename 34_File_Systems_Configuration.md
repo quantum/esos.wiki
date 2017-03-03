@@ -12,17 +12,17 @@ Here is an example of such a configuration:
 
 Obviously your specific I/O requirements (performance, space, etc.) will all come into play on how many virtual disk files you can create on each back-end storage block device, but that should give you the general idea of this FILEIO mode concept.
 
-Now, to create a file system on your newly configured back-end storage block device, go to the create-file-system dialog in the TUI (Back-End Storage -> Create File System). You'll be prompted to select a block device, and then on the next dialog screen you'll be show the current disk label layout (partition table) if any exists. Type a useful FS label name for the new file system, and choose the file system type (typically 'xfs' provides the best performance). Then hit 'OK' and a new GPT partition (disk label) will be created on the block device spanning the entire device and the new file system will be created on the first (only) partition. If prompted to mount the new file system, do so; your new file system is ready for virtual disk files, continue below.
+Now, to create a file system on your newly configured back-end storage block device, go to the create-file-system dialog in the TUI (File Systems -> Add File System). You'll be prompted to select a block device, and then on the next dialog screen you'll be shown the current disk label layout (partition table) if any exists. Type a useful FS label name for the new file system, and choose the file system type (typically 'xfs' provides the best performance). Then hit 'OK' and a new GPT partition (disk label) will be created on the block device spanning the entire device and the new file system will be created on the first (only) partition. If prompted to mount the new file system, do so; your new file system is ready for virtual disk files, continue below.
 
-You can also easily remove/delete file systems in the TUI (Back-End Storage -> Remove File System). The file system will be unmounted and removed from the fstab file.
+You can also easily remove/delete file systems in the TUI (File Systems -> Remove File System). The file system will be unmounted and removed from the '/etc/fstab' file.
 ***
 
 ### Virtual Disk Files ###
 Now that you have a file system created/mounted and available (described in the section above) you can create virtual disk files. These virtual disk files are independent storage volumes that can be shared with initiators, which is described in the subsequent ESOS wiki pages.
 
-Adding virtual disks is quite easy; in the TUI open the dialog (Back-End Storage -> Add Virtual Disk File). You'll be shown the total disk space on the file system, and the available disk space. You'll need to pick a meaningful name for the virtual disk file and the new virtual disk size -- this will be the actual virtual disk size that is presented to the initiators. Hit 'OK' can your new virtual disk will be created; the file needs to be zero'd out, so it may take a while depending on the speed of your back-end storage and the size of the new file.
+Adding virtual disks is quite easy; in the TUI open the dialog (File Systems -> Add VDisk File). You'll be shown the total disk space on the file system, and the available disk space. You'll need to pick a meaningful name for the virtual disk file and the new virtual disk size -- this will be the actual virtual disk size that is presented to the initiators. Hit 'OK' can your new virtual disk will be created; the file needs to be zero'd out, so it may take a while depending on the speed of your back-end storage and the size of the new file.
 
-When you no longer need a virtual disk, use the TUI to delete it (Back-End Storage -> Remove Virtual Disk File). _Be sure to end all I/O associated with the virtual disk and remove the SCST device first._
+When you no longer need a virtual disk, use the TUI to delete it (File Systems -> Remove VDisk File). _Be sure to end all I/O associated with the virtual disk and remove the SCST device first._
 
-### What's Next ###
-TODO
+### Next Steps ###
+After you have added your virtual disk files, continue with the [35_Hosts_and_Initiators](35_Hosts_and_Initiators) wiki page to configure your security groups and initiators (servers). Or if you've already configured your security groups, continue with the [36_Devices_and_Mappings](36_Devices_and_Mappings) to map the new virtual disk file to a LUN on your remote initiators.
