@@ -1,7 +1,7 @@
 ### Distributed Replicated Block Device (DRBD) ###
 DRBD makes an excellent partner to SCST for creating highly available disk arrays and/or replicating data to a remote site for business continuity or disaster recovery purposes. ESOS includes a mostly vanilla DRBD install with the full set of user-land tools and DRBD functionality built-in to the kernel; we are currently using the 8.4 version of DRBD. The DRBD [documentation](http://www.drbd.org/users-guide-8.4/) is quite excellent, so we won't even try to emulate that here. _Use the official 8.4 DRBD documentation._
 
-Since DRBD resources (starting/stopping) are typically handled by the cluster stack (Pacemaker + Corosync), the stand-alone DRBD service is disabled by default. To setup/configure the DRBD resources on boot, edit the /etc/rc.conf file and set `rc.drbd_enable` to "YES".
+Since DRBD resources (starting/stopping) are typically handled by the cluster stack (Pacemaker + Corosync), the stand-alone DRBD service is disabled by default. To setup/configure the DRBD resources on boot, edit the /etc/rc.conf file and set 'rc.drbd_enable' to "YES".
 
 We'll provide a brief example DRBD setup of (2) nodes with one dual-primary resource. Here is the /etc/drbd.d/global\_common.conf configuration file we used on both ESOS nodes:
 ```
