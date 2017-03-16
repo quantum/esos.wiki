@@ -14,12 +14,16 @@ Here is a list of the build host system requirements:
 * A lot of time! Unfortunately, several larger projects (GCC, Linux kernel, glibc, etc.) are required that take quite a while to compile.
 * Internet connectivity; packages are fetched from the dist. file repository.
 
-Using _Red Hat Enterprise Linux (or CentOS) 6.2 Server x86_64_ as your build host:
+Using _Red Hat Enterprise Linux (or CentOS) 7.3 Server x86_64_ as your build host:
 * Standard/basic install, defaults for everything.
 * yum groupinstall "Development tools"
 * yum install lsscsi kpartx libxslt bc wget gettext dosfstools
+* For RHEL: yum-config-manager --enable rhel-server-rhscl-7-rpms
+* For CentOS: yum install centos-release-scl
+* yum install devtoolset-3
+* scl enable devtoolset-3 bash
 
-Using _Fedora 16 Desktop Edition x86_64_ as your build host:
+Using _Fedora 23 Desktop Edition x86_64_ as your build host:
 * Standard/basic install, defaults for everything.
 * yum groupinstall "Development tools"
 * yum install wget lsscsi kpartx libxslt gettext-devel dosfstools
