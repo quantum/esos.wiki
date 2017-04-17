@@ -290,11 +290,11 @@ For bcache, you'll first need to identify a caching device (like an SSD drive, o
 Here is a real example of the commands for a bcache device; '/dev/sdc' is the caching device, '/dev/sdd' is the backing device, and the UUID comes from 'cset.uuid' in the bcache-super-show command:
 ```
 make-bcache -C /dev/sdc
-echo "/dev/sdc" &gt; /sys/fs/bcache/register
+echo "/dev/sdc" > /sys/fs/bcache/register
 make-bcache -B /dev/sdd
-echo "/dev/sdd" &gt; /sys/fs/bcache/register
+echo "/dev/sdd" > /sys/fs/bcache/register
 bcache-super-show /dev/sdc
-echo "6d4ab278-0844-4a50-8e74-87aeda4fd353" &gt; /sys/block/sdd/bcache/attach
+echo "6d4ab278-0844-4a50-8e74-87aeda4fd353" > /sys/block/sdd/bcache/attach
 ```
 
 You should now have a /dev/bcacheX device node that you can use.
