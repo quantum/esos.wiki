@@ -68,14 +68,35 @@ Generate the configure script:
 autoconf
 ```
 
-After you have generated the configure script above, you then need to run the configure script. There are several build-time options for ESOS (check with --help):  
+After you have generated the configure script above, you then need to run the configure script. There are several build-time options for ESOS (see choices with --help) or stick with the defaults:  
 ```
 ./configure
 ```
 
-Finally, run make, which will fetch, extract, and build everything (adjust make jobs to your liking):  
+Next, a special symbolic link is needed for the following steps, this must be done with root privileges:
 ```
-make -j4
+sudo make symlink
+```
+
+The first phase of the build process will fetch, extract, and build everything needed for the chroot environment (adjust make parallel jobs to your liking):  
+```
+make -j5 > /tmp/bootstrap.out 2>&1
+```
+
+Now finish setting up the chroot environment (requires root privileges):
+```
+sudo make pre_chroot
+```
+
+At this point the chroot environment is ready, and you can build all of the software using the generated script as root (adjust make parallel jobs to your liking):
+```
+sudo ./chroot_build.sh -j5 > /tmp/chroot.out 2>&1
+```
+
+You can now cleanup the chroot environment using root privileges (don't skip this, as it will unmount special file systems that are no longer needed):
+```
+sudo make post_chroot
+sudo rm /tools
 ```
 
 After everything has been built, you will then need to create the disk image file (requires root privileges):  
