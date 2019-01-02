@@ -33,6 +33,12 @@ Using _Ubuntu 12.04.2 LTS x86_64_ as your build host:
 * apt-get install build-essential
 * apt-get install git autoconf gawk flex bison gcc-multilib unzip libtinfo-dev libtool lsscsi kpartx libxslt1-dev groff gettext xsltproc pkg-config autopoint zip dosfstools
 
+Using _openSUSE Leap >=15 x86_64_ as your build host:
+* Standard/basic install, defaults for everything.
+* zypper install -t pattern "devel_C_C++"
+* zypper install -t pattern "devel_kernel"
+* zypper install git kpartx libxslt dosfstools
+
 Using _SUSE Linux Enterprise Desktop 11.4 x86_64_ as your build host:
 * Standard/basic install, defaults for everything.
 * zypper install -t pattern "devel_C_C++"
