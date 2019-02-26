@@ -89,19 +89,20 @@ The first phase of the build process will fetch, extract, and build everything n
 make -j5 -w -Orecurse > /tmp/bootstrap.out 2>&1
 ```
 
-Now finish setting up the chroot environment (requires root privileges):
+If building the stable branch of ESOS (1.x.x) setup the chroot environment, build all of the software using the generated script as root (adjust make parallel jobs to your liking), and finally cleanup the chroot environment using root privileges:
 ```
 sudo make pre_chroot
+sudo ./chroot_build.sh -j5 -w -Orecurse > /tmp/chroot.out 2>&1
+sudo make post_chroot
 ```
 
-At this point the chroot environment is ready, and you can build all of the software using the generated script as root (adjust make parallel jobs to your liking):
+If building the bleeding edge ESOS (unstable / "master" branch) the "chroot_build.sh" script handles setting up the chroot environment and taking it down, adjust make parallel jobs to your liking:
 ```
 sudo ./chroot_build.sh -j5 -w -Orecurse > /tmp/chroot.out 2>&1
 ```
 
-You can now cleanup the chroot environment using root privileges (don't skip this, as it will unmount special file systems that are no longer needed):
+You can now cleanup the "/tools" symlink since it is no longer needed:
 ```
-sudo make post_chroot
 sudo rm /tools
 ```
 
