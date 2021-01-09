@@ -62,7 +62,7 @@ git checkout master
 
 If building the stable branch of ESOS:  
 ```
-git checkout 1.x.x
+git checkout 3.x.x
 ```
 
 Generate the configure script:  
