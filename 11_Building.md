@@ -18,10 +18,6 @@ Using _Red Hat Enterprise Linux (or CentOS) 7.3 Server x86_64_ as your build hos
 * Standard/basic install, defaults for everything.
 * yum groupinstall "Development tools"
 * yum install lsscsi kpartx libxslt bc wget gettext dosfstools
-* For RHEL: yum-config-manager --enable rhel-server-rhscl-7-rpms
-* For CentOS: yum install centos-release-scl
-* yum install devtoolset-3
-* scl enable devtoolset-3 bash
 
 Using _Fedora 23 Desktop Edition x86_64_ as your build host:
 * Standard/basic install, defaults for everything.
@@ -55,7 +51,7 @@ Using _SUSE Linux Enterprise Server 12 x86_64_ as your build host:
 ### Building ESOS ###
 Pull down the sources from GitHub:  
 ```
-git clone https://github.com/parodyne/esos.git
+git clone https://github.com/quantum/esos.git
 cd esos
 ```
 
@@ -89,14 +85,7 @@ The first phase of the build process will fetch, extract, and build everything n
 make -j5 -w -Orecurse > /tmp/bootstrap.out 2>&1
 ```
 
-If building the stable branch of ESOS (1.x.x) setup the chroot environment, build all of the software using the generated script as root (adjust make parallel jobs to your liking), and finally cleanup the chroot environment using root privileges:
-```
-sudo make pre_chroot
-sudo ./chroot_build.sh -j5 -w -Orecurse > /tmp/chroot.out 2>&1
-sudo make post_chroot
-```
-
-If building the bleeding edge ESOS (unstable / "master" branch) the "chroot_build.sh" script handles setting up the chroot environment and taking it down, adjust make parallel jobs to your liking:
+If building the stable branch of ESOS (3.x.x) the "chroot_build.sh" script handles setting up the chroot environment and taking it down, adjust make parallel jobs to your liking:
 ```
 sudo ./chroot_build.sh -j5 -w -Orecurse > /tmp/chroot.out 2>&1
 ```
