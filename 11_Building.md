@@ -80,12 +80,12 @@ Next, a special symbolic link is needed for the following steps, this must be do
 sudo make symlink
 ```
 
-The first phase of the build process will fetch, extract, and build everything needed for the chroot environment (adjust make parallel jobs to your liking):  
+The first phase of the build process will fetch, extract, and build everything needed for the chroot environment (adjust 'make' parallel jobs to your liking, be sure to use absolute path to 'make' program in this step):  
 ```
-make -j5 -w -Orecurse > /tmp/bootstrap.out 2>&1
+/usr/bin/make -j5 -w -Otarget > /tmp/bootstrap.out 2>&1
 ```
 
-If building the stable branch of ESOS (3.x.x) the "chroot_build.sh" script handles setting up the chroot environment and taking it down, adjust make parallel jobs to your liking:
+If building the stable branch of ESOS (3.x.x) the "chroot_build.sh" script handles setting up the chroot environment and taking it down, adjust 'make' parallel jobs to your liking:
 ```
 sudo ./chroot_build.sh -j5 -w -Orecurse > /tmp/chroot.out 2>&1
 ```
